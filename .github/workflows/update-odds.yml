@@ -16,16 +16,18 @@ jobs:
       - uses: actions/checkout@v4
       - name: Restore saved history from the data branch
         run: |
-          git fetch origin data --depth=1 2>/dev/null && git show origin/data:history.json > data/history.json 2>/dev/null || true
-          git show origin/data:tracker_state.json > data/tracker_state.json 2>/dev/null || true
+          if git fetch origin data --depth=1 2>/dev/null; then
+            for f in history.json tracker_state.json; do
+              git show origin/data:$f > /tmp/$f 2>/dev/null && cp /tmp/$f data/$f || true
+            done
+          fi
       - uses: actions/setup-python@v5
         with: { python-version: "3.12" }
       - name: Refresh card if needed, then record lines
         env:
           ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
         run: |
-          [ -f data/card.json ] || python scripts/fetch_card.py
-          git show origin/data:card.json > data/card.json 2>/dev/null || true
+          python scripts/fetch_card.py
           python scripts/track_odds.py
       - name: Publish history to the data branch (one commit, force-pushed, so the repo never grows)
         run: |
