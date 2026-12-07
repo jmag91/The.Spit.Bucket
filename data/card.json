@@ -1,0 +1,59 @@
+{
+ "event": {
+  "name": "DEMO FIGHT NIGHT (fictional)",
+  "date": "2026-12-10",
+  "start": "2026-12-10T02:00:00Z",
+  "venue": "Demo Arena",
+  "source": "demo"
+ },
+ "bouts": [
+  {
+   "id": "alvarado-vs-droog",
+   "order": 1,
+   "weight_class": "Lightweight",
+   "rounds": 5,
+   "start": null,
+   "segment": "Main card",
+   "red": {
+    "name": "Kenji Alvarado",
+    "record": "8-1-0"
+   },
+   "blue": {
+    "name": "Mattias Droog",
+    "record": "9-2-0"
+   }
+  },
+  {
+   "id": "brandt-vs-raine",
+   "order": 2,
+   "weight_class": "Featherweight",
+   "rounds": 3,
+   "start": null,
+   "segment": "Main card",
+   "red": {
+    "name": "Ivo Brandt",
+    "record": "10-2-0"
+   },
+   "blue": {
+    "name": "Cass Raine",
+    "record": "7-3-0"
+   }
+  },
+  {
+   "id": "moreau-vs-calder",
+   "order": 3,
+   "weight_class": "Welterweight",
+   "rounds": 3,
+   "start": null,
+   "segment": "Prelims",
+   "red": {
+    "name": "Ty Moreau",
+    "record": "6-0-0"
+   },
+   "blue": {
+    "name": "Pete Calder",
+    "record": "8-4-0"
+   }
+  }
+ ]
+}

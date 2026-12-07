@@ -1,0 +1,58 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fight card · The Spit Bucket</title><link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet"><style>
+:root{--bg:#141413;--panel:#1d1d1b;--panel2:#242422;--line:#3c3c38;--text:#ecebe6;--mute:#a9a8a0;--red:#ff5a4d;--blue:#6aaeff;
+--amber:#f2c75c;--green:#6fdc9a;--redbg:#4a2420;--bluebg:#1f3550;--amberbg:#3d3416;--greenbg:#1d3a2b;--neutralbg:#33332f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--blue)}a:hover{color:#a9d0ff}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 56px;display:flex;flex-direction:column;gap:16px}
+.disp{font-family:'Oswald','Bebas Neue','Arial Narrow',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.nav a{display:inline-flex;align-items:center;min-height:44px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.tag{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--neutralbg);color:#d8d7d0}
+.t-red{background:var(--redbg);color:var(--red)}.t-blue{background:var(--bluebg);color:var(--blue)}.t-amber{background:var(--amberbg);color:var(--amber)}.t-green{background:var(--greenbg);color:var(--green)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+h2{font-size:22px;margin:0}h3{font-size:15px;margin:0;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.src{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}.row span:first-child{color:var(--mute)}.row b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.alert{border-radius:10px;padding:12px 14px;font-size:14px;border:1px solid}
+.alert.warn{background:var(--amberbg);border-color:#6b5a22;color:var(--amber)}
+.alert.ok{background:var(--panel2);border-color:var(--line);color:#d8d7d0}
+.form{display:flex;flex-wrap:wrap;gap:6px}.form>div{flex:1 1 120px;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
+.res{display:inline-flex;justify-content:center;width:24px;border-radius:6px;font-weight:800;font-size:12px;padding:2px 0}
+.small{font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;display:flex}
+.news a{display:block;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);font-size:14px}
+.news a:last-child{border:0}.news a:hover{color:var(--blue)}
+.bout{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;text-decoration:none;color:var(--text)}
+.bout:hover{border-color:#66665e}
+.bout .n{flex:1 1 200px;min-width:0;font-weight:700;font-size:20px;line-height:1.15}
+.mid{flex:0 1 200px;text-align:center;font-size:13px;color:var(--mute)}
+.chartbox{position:relative;width:100%}
+svg text{font-family:Inter,system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* cover */
+.cover{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden;
+background:radial-gradient(ellipse at 50% 38%,#2a1412 0,#141413 62%)}
+.cover svg.oct{position:absolute;inset:0;margin:auto;width:min(120vmin,1100px);height:auto;opacity:.16}
+.cover .in{position:relative;display:flex;flex-direction:column;align-items:center;gap:28px}
+.kick{font-size:13px;letter-spacing:.42em;color:var(--mute);text-transform:uppercase}
+.title{font-family:'Anton','Oswald',Impact,'Arial Narrow',sans-serif;text-transform:uppercase;line-height:.92;margin:0;font-weight:400;
+font-size:clamp(56px,15vw,168px);letter-spacing:.01em;transform:skewX(-8deg);color:#f6f5f0;
+text-shadow:0 3px 0 #b1241b,0 6px 0 #6e1510,0 12px 30px rgba(255,60,45,.35)}
+.title span{display:block}.title .r{color:var(--red)}
+.rule{width:min(520px,70vw);height:4px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.enter{font-family:'Oswald',Impact,sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:20px;font-weight:600;color:#fff;
+background:#d9241a;border:2px solid #ff6a5e;border-radius:6px;padding:16px 40px;min-height:56px;text-decoration:none;display:inline-flex;align-items:center;
+box-shadow:0 0 12px #ff3b2e,0 0 32px rgba(255,59,46,.65),0 0 70px rgba(255,59,46,.35),inset 0 0 14px rgba(255,150,140,.35);
+animation:glow 2.4s ease-in-out infinite;transition:transform .15s}
+.enter:hover{color:#fff;transform:scale(1.04)}.enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@keyframes glow{0%,100%{box-shadow:0 0 12px #ff3b2e,0 0 32px rgba(255,59,46,.65),0 0 70px rgba(255,59,46,.35),inset 0 0 14px rgba(255,150,140,.35)}
+50%{box-shadow:0 0 18px #ff5a4d,0 0 46px rgba(255,59,46,.85),0 0 100px rgba(255,59,46,.5),inset 0 0 18px rgba(255,170,160,.5)}}
+@media(prefers-reduced-motion:reduce){.enter{animation:none}}
+.fine{font-size:12px;color:var(--mute);max-width:46ch}
+</style></head><body><div class="wrap"><div class="nav"><a href="index.html">The Spit Bucket</a><span class="src">Updated <span id="upd"></span></span></div><div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers and line moves, built to preview the layout.</div><div class="panel"><div class="tags"><span class="tag t-red">Next card</span></div><h2 class="disp" style="font-size:34px;margin-top:8px">DEMO FIGHT NIGHT (fictional)</h2><div class="small"><time datetime="2026-12-10T02:00:00Z" data-local>2026-12-10 02:00 UTC</time> &middot; Demo Arena</div></div><h3>Main card</h3><a class="panel bout" href="bout/alvarado-vs-droog.html"><div class="n">Kenji Alvarado<div class="small" style="font-weight:400">8-1-0</div></div><div class="mid">Lightweight &middot; 5 rds<div style="font-size:16px;color:var(--text);font-weight:700;margin-top:2px">-165 / +152</div><div>13 line changes</div></div><div class="n" style="text-align:right">Mattias Droog<div class="small" style="font-weight:400">9-2-0</div></div></a><a class="panel bout" href="bout/brandt-vs-raine.html"><div class="n">Ivo Brandt<div class="small" style="font-weight:400">10-2-0</div></div><div class="mid">Featherweight &middot; 3 rds<div style="font-size:16px;color:var(--text);font-weight:700;margin-top:2px">-120 / +110</div><div>14 line changes</div></div><div class="n" style="text-align:right">Cass Raine<div class="small" style="font-weight:400">7-3-0</div></div></a><h3>Prelims</h3><a class="panel bout" href="bout/moreau-vs-calder.html"><div class="n">Ty Moreau<div class="small" style="font-weight:400">6-0-0</div></div><div class="mid">Welterweight &middot; 3 rds<div style="font-size:16px;color:var(--text);font-weight:700;margin-top:2px">+110 / -126</div><div>12 line changes</div></div><div class="n" style="text-align:right">Pete Calder<div class="small" style="font-weight:400">8-4-0</div></div></a></div><script>document.querySelectorAll('time[data-local]').forEach(function(t){var d=new Date(t.getAttribute('datetime'));if(!isNaN(d))t.textContent=d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})});document.getElementById('upd').textContent=new Date("2026-12-07T19:55:47Z").toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})</script></body></html>

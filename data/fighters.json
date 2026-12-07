@@ -1,0 +1,698 @@
+{
+ "built": "2026-12-07T19:55:47Z",
+ "fighters": {
+  "Kenji Alvarado": {
+   "name": "Kenji Alvarado",
+   "found": true,
+   "ufc_fights": 6,
+   "tape": {
+    "height": "5' 10\"",
+    "reach": 73,
+    "stance": "Orthodox",
+    "dob": "1991-08-22",
+    "age": 35.3
+   },
+   "record": {
+    "w": 5,
+    "l": 1,
+    "d": 0,
+    "nc": 0
+   },
+   "finish": {
+    "wins_ko": 3,
+    "loss_ko": 0,
+    "wins_sub": 1,
+    "loss_sub": 0,
+    "wins_dec": 1,
+    "loss_dec": 1,
+    "wins_other": 0,
+    "loss_other": 0,
+    "dec_rate": 0.3333333333333333,
+    "finish_rate": 0.8,
+    "avg_finish_round": 1.5
+   },
+   "stat_fights": 6,
+   "rates": {
+    "slpm": 5.174581005586592,
+    "acc": 0.5300429184549357,
+    "sapm": 2.5558659217877095,
+    "def": 0.5060728744939271,
+    "td15": 0.0,
+    "tdacc": 0.0,
+    "tddef": 0.6666666666666667,
+    "sub15": 0.0,
+    "ctrl": 0.031424581005586594,
+    "kd_pf": 0.8333333333333334,
+    "kd_abs_pf": 0.0,
+    "dist": 0.8421052631578947,
+    "clinch": 0.08906882591093117,
+    "ground": 0.06882591093117409,
+    "head": 0.5870445344129555,
+    "body": 0.1902834008097166,
+    "leg": 0.22267206477732793
+   },
+   "weight": {
+    "normal": "Featherweight",
+    "history": {
+     "Featherweight": 5,
+     "Lightweight": 1
+    },
+    "last": "Featherweight"
+   },
+   "form": [
+    {
+     "res": "W",
+     "opp": "Ivo Brandt",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2026-09-23",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Alvarado 0"
+    },
+    {
+     "res": "W",
+     "opp": "Cass Raine",
+     "method": "KO/TKO",
+     "round": "1",
+     "date": "2026-06-05",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Alvarado 1"
+    },
+    {
+     "res": "W",
+     "opp": "Ty Moreau",
+     "method": "Submission",
+     "round": "2",
+     "date": "2026-02-15",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Alvarado 2"
+    },
+    {
+     "res": "W",
+     "opp": "Dax Orlov",
+     "method": "KO/TKO",
+     "round": "2",
+     "date": "2025-10-28",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Alvarado 3"
+    },
+    {
+     "res": "L",
+     "opp": "Lee Hart",
+     "method": "Decision - Split",
+     "round": "3",
+     "date": "2025-07-10",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Alvarado 4"
+    }
+   ],
+   "last_fight_date": "2026-09-23",
+   "style": {
+    "label": "Striker",
+    "tags": [
+     "Volume striker",
+     "Power",
+     "Finisher"
+    ],
+    "grap": 0.04,
+    "text": "Alvarado is a striker first: 84% of his significant strikes land at range, and he throws 5.2 per minute at 53% accuracy while absorbing 2.6. Defensively he stops 67% of takedowns and avoids 51% of strikes. Of 5 UFC wins, 3 by KO/TKO, 1 by submission, 1 by decision. His finishes arrive in round 1.5 on average. 33% of his UFC fights have gone the distance."
+   }
+  },
+  "Mattias Droog": {
+   "name": "Mattias Droog",
+   "found": true,
+   "ufc_fights": 5,
+   "tape": {
+    "height": "5' 10\"",
+    "reach": 69,
+    "stance": "Orthodox",
+    "dob": "1991-08-20",
+    "age": 35.3
+   },
+   "record": {
+    "w": 4,
+    "l": 1,
+    "d": 0,
+    "nc": 0
+   },
+   "finish": {
+    "wins_ko": 0,
+    "loss_ko": 0,
+    "wins_sub": 2,
+    "loss_sub": 0,
+    "wins_dec": 2,
+    "loss_dec": 1,
+    "wins_other": 0,
+    "loss_other": 0,
+    "dec_rate": 0.6,
+    "finish_rate": 0.5,
+    "avg_finish_round": 2.0
+   },
+   "stat_fights": 5,
+   "rates": {
+    "slpm": 2.7952329360780066,
+    "acc": 0.5,
+    "sapm": 2.1776814734561216,
+    "def": 0.5037037037037038,
+    "td15": 3.656554712892741,
+    "tdacc": 0.5,
+    "tddef": 1.0,
+    "sub15": 2.4377031419284942,
+    "ctrl": 0.3797399783315276,
+    "kd_pf": 0.0,
+    "kd_abs_pf": 0.0,
+    "dist": 0.4941860465116279,
+    "clinch": 0.19186046511627908,
+    "ground": 0.313953488372093,
+    "head": 0.5930232558139535,
+    "body": 0.19186046511627908,
+    "leg": 0.21511627906976744
+   },
+   "weight": {
+    "normal": "Lightweight",
+    "history": {
+     "Lightweight": 5
+    },
+    "last": "Lightweight"
+   },
+   "form": [
+    {
+     "res": "W",
+     "opp": "Pete Calder",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2026-09-23",
+     "wc": "Lightweight",
+     "title": false,
+     "event": "DEMO Droog 0"
+    },
+    {
+     "res": "L",
+     "opp": "Joel Marsh",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2026-06-05",
+     "wc": "Lightweight",
+     "title": false,
+     "event": "DEMO Droog 1"
+    },
+    {
+     "res": "W",
+     "opp": "Neil Ibarra",
+     "method": "Submission",
+     "round": "3",
+     "date": "2026-02-15",
+     "wc": "Lightweight",
+     "title": false,
+     "event": "DEMO Droog 2"
+    },
+    {
+     "res": "W",
+     "opp": "Rob Venn",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2025-10-28",
+     "wc": "Lightweight",
+     "title": false,
+     "event": "DEMO Droog 3"
+    },
+    {
+     "res": "W",
+     "opp": "Al Kessler",
+     "method": "Submission",
+     "round": "1",
+     "date": "2025-07-10",
+     "wc": "Lightweight",
+     "title": false,
+     "event": "DEMO Droog 4"
+    }
+   ],
+   "last_fight_date": "2026-09-23",
+   "style": {
+    "label": "Grappler",
+    "tags": [
+     "Submission threat",
+     "Heavy control",
+     "Goes to decision"
+    ],
+    "grap": 1.0,
+    "text": "Droog is grappling-heavy: 3.7 takedowns per 15 minutes, 38% of fight time spent in control and 2.4 submission attempts per 15. Defensively he stops 100% of takedowns and avoids 50% of strikes. Of 4 UFC wins, 2 by submission, 2 by decision. His finishes arrive in round 2.0 on average. 60% of his UFC fights have gone the distance."
+   }
+  },
+  "Ivo Brandt": {
+   "name": "Ivo Brandt",
+   "found": true,
+   "ufc_fights": 5,
+   "tape": {
+    "height": "5' 10\"",
+    "reach": 71,
+    "stance": "Orthodox",
+    "dob": "1997-03-15",
+    "age": 29.7
+   },
+   "record": {
+    "w": 3,
+    "l": 2,
+    "d": 0,
+    "nc": 0
+   },
+   "finish": {
+    "wins_ko": 2,
+    "loss_ko": 2,
+    "wins_sub": 0,
+    "loss_sub": 0,
+    "wins_dec": 1,
+    "loss_dec": 0,
+    "wins_other": 0,
+    "loss_other": 0,
+    "dec_rate": 0.2,
+    "finish_rate": 0.6666666666666666,
+    "avg_finish_round": 1.5
+   },
+   "stat_fights": 5,
+   "rates": {
+    "slpm": 5.12531969309463,
+    "acc": 0.5284810126582279,
+    "sapm": 2.5473145780051154,
+    "def": 0.5029940119760479,
+    "td15": 0.0,
+    "tdacc": 0.0,
+    "tddef": 0.6666666666666667,
+    "sub15": 0.0,
+    "ctrl": 0.03836317135549873,
+    "kd_pf": 0.6,
+    "kd_abs_pf": 0.0,
+    "dist": 0.8323353293413174,
+    "clinch": 0.08383233532934131,
+    "ground": 0.08383233532934131,
+    "head": 0.5868263473053892,
+    "body": 0.19161676646706588,
+    "leg": 0.2215568862275449
+   },
+   "weight": {
+    "normal": "Featherweight",
+    "history": {
+     "Featherweight": 5
+    },
+    "last": "Featherweight"
+   },
+   "form": [
+    {
+     "res": "W",
+     "opp": "A. One",
+     "method": "KO/TKO",
+     "round": "1",
+     "date": "2026-09-23",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Brandt 0"
+    },
+    {
+     "res": "W",
+     "opp": "B. Two",
+     "method": "KO/TKO",
+     "round": "2",
+     "date": "2026-06-05",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Brandt 1"
+    },
+    {
+     "res": "L",
+     "opp": "C. Three",
+     "method": "KO/TKO",
+     "round": "1",
+     "date": "2026-02-15",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Brandt 2"
+    },
+    {
+     "res": "W",
+     "opp": "D. Four",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2025-10-28",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Brandt 3"
+    },
+    {
+     "res": "L",
+     "opp": "E. Five",
+     "method": "KO/TKO",
+     "round": "2",
+     "date": "2025-07-10",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Brandt 4"
+    }
+   ],
+   "last_fight_date": "2026-09-23",
+   "style": {
+    "label": "Striker",
+    "tags": [
+     "Volume striker",
+     "Power",
+     "Chin concerns"
+    ],
+    "grap": 0.05,
+    "text": "Brandt is a striker first: 83% of his significant strikes land at range, and he throws 5.1 per minute at 53% accuracy while absorbing 2.5. Defensively he stops 67% of takedowns and avoids 50% of strikes. Of 3 UFC wins, 2 by KO/TKO, 1 by decision. His finishes arrive in round 1.5 on average. 20% of his UFC fights have gone the distance. He has been knocked out 2 times."
+   }
+  },
+  "Cass Raine": {
+   "name": "Cass Raine",
+   "found": true,
+   "ufc_fights": 3,
+   "tape": {
+    "height": "5' 10\"",
+    "reach": 69,
+    "stance": "Orthodox",
+    "dob": "1997-03-19",
+    "age": 29.7
+   },
+   "record": {
+    "w": 2,
+    "l": 1,
+    "d": 0,
+    "nc": 0
+   },
+   "finish": {
+    "wins_ko": 0,
+    "loss_ko": 0,
+    "wins_sub": 0,
+    "loss_sub": 1,
+    "wins_dec": 2,
+    "loss_dec": 0,
+    "wins_other": 0,
+    "loss_other": 0,
+    "dec_rate": 0.6666666666666666,
+    "finish_rate": 0.0,
+    "avg_finish_round": null
+   },
+   "stat_fights": 3,
+   "rates": {
+    "slpm": 3.871794871794872,
+    "acc": 0.5,
+    "sapm": 3.1794871794871793,
+    "def": 0.4700854700854701,
+    "td15": 1.1538461538461537,
+    "tdacc": 0.3333333333333333,
+    "tddef": 1.0,
+    "sub15": 0.0,
+    "ctrl": 0.15,
+    "kd_pf": 0.0,
+    "kd_abs_pf": 0.0,
+    "dist": 0.6887417218543046,
+    "clinch": 0.1390728476821192,
+    "ground": 0.17218543046357615,
+    "head": 0.5894039735099338,
+    "body": 0.19205298013245034,
+    "leg": 0.2185430463576159
+   },
+   "weight": {
+    "normal": "Featherweight",
+    "history": {
+     "Featherweight": 3
+    },
+    "last": "Featherweight"
+   },
+   "form": [
+    {
+     "res": "W",
+     "opp": "F. Six",
+     "method": "Decision - Split",
+     "round": "3",
+     "date": "2026-09-23",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Raine 0"
+    },
+    {
+     "res": "L",
+     "opp": "G. Seven",
+     "method": "Submission",
+     "round": "2",
+     "date": "2026-06-05",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Raine 1"
+    },
+    {
+     "res": "W",
+     "opp": "H. Eight",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2026-02-15",
+     "wc": "Featherweight",
+     "title": false,
+     "event": "DEMO Raine 2"
+    }
+   ],
+   "last_fight_date": "2026-09-23",
+   "style": {
+    "label": "Mixed: striking with wrestling",
+    "tags": [],
+    "grap": 0.35,
+    "text": "Raine mixes the two: 3.9 sig. strikes a minute at 50% accuracy, with 1.2 takedowns per 15 minutes and 15% of the clock in control. Defensively he stops 100% of takedowns and avoids 47% of strikes. Of 2 UFC wins, 2 by decision. 67% of his UFC fights have gone the distance. He has been submitted 1 time. Only 3 UFC fights on file, so treat these numbers as a small sample."
+   }
+  },
+  "Ty Moreau": {
+   "name": "Ty Moreau",
+   "found": true,
+   "ufc_fights": 4,
+   "tape": {
+    "height": "5' 10\"",
+    "reach": 68,
+    "stance": "Orthodox",
+    "dob": "1991-03-22",
+    "age": 35.7
+   },
+   "record": {
+    "w": 4,
+    "l": 0,
+    "d": 0,
+    "nc": 0
+   },
+   "finish": {
+    "wins_ko": 1,
+    "loss_ko": 0,
+    "wins_sub": 2,
+    "loss_sub": 0,
+    "wins_dec": 1,
+    "loss_dec": 0,
+    "wins_other": 0,
+    "loss_other": 0,
+    "dec_rate": 0.25,
+    "finish_rate": 0.75,
+    "avg_finish_round": 2.0
+   },
+   "stat_fights": 4,
+   "rates": {
+    "slpm": 2.7469879518072293,
+    "acc": 0.5,
+    "sapm": 2.168674698795181,
+    "def": 0.5033112582781457,
+    "td15": 5.2048192771084345,
+    "tdacc": 0.5,
+    "tddef": 1.0,
+    "sub15": 3.4698795180722897,
+    "ctrl": 0.379277108433735,
+    "kd_pf": 0.0,
+    "kd_abs_pf": 0.0,
+    "dist": 0.4842105263157895,
+    "clinch": 0.17894736842105263,
+    "ground": 0.3368421052631579,
+    "head": 0.5894736842105263,
+    "body": 0.17894736842105263,
+    "leg": 0.23157894736842105
+   },
+   "weight": {
+    "normal": "Welterweight",
+    "history": {
+     "Welterweight": 4
+    },
+    "last": "Welterweight"
+   },
+   "form": [
+    {
+     "res": "W",
+     "opp": "I. Nine",
+     "method": "Submission",
+     "round": "1",
+     "date": "2026-09-23",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Moreau 0"
+    },
+    {
+     "res": "W",
+     "opp": "J. Ten",
+     "method": "Submission",
+     "round": "2",
+     "date": "2026-06-05",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Moreau 1"
+    },
+    {
+     "res": "W",
+     "opp": "K. Eleven",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2026-02-15",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Moreau 2"
+    },
+    {
+     "res": "W",
+     "opp": "L. Twelve",
+     "method": "KO/TKO",
+     "round": "3",
+     "date": "2025-10-28",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Moreau 3"
+    }
+   ],
+   "last_fight_date": "2026-09-23",
+   "style": {
+    "label": "Grappler",
+    "tags": [
+     "Submission threat",
+     "Heavy control",
+     "Finisher"
+    ],
+    "grap": 1.0,
+    "text": "Moreau is grappling-heavy: 5.2 takedowns per 15 minutes, 38% of fight time spent in control and 3.5 submission attempts per 15. Defensively he stops 100% of takedowns and avoids 50% of strikes. Of 4 UFC wins, 1 by KO/TKO, 2 by submission, 1 by decision. His finishes arrive in round 2.0 on average. 25% of his UFC fights have gone the distance."
+   }
+  },
+  "Pete Calder": {
+   "name": "Pete Calder",
+   "found": true,
+   "ufc_fights": 5,
+   "tape": {
+    "height": "5' 10\"",
+    "reach": 74,
+    "stance": "Orthodox",
+    "dob": "1993-03-03",
+    "age": 33.8
+   },
+   "record": {
+    "w": 3,
+    "l": 2,
+    "d": 0,
+    "nc": 0
+   },
+   "finish": {
+    "wins_ko": 0,
+    "loss_ko": 1,
+    "wins_sub": 0,
+    "loss_sub": 0,
+    "wins_dec": 3,
+    "loss_dec": 1,
+    "wins_other": 0,
+    "loss_other": 0,
+    "dec_rate": 0.8,
+    "finish_rate": 0.0,
+    "avg_finish_round": null
+   },
+   "stat_fights": 5,
+   "rates": {
+    "slpm": 5.1914470412729985,
+    "acc": 0.5272727272727272,
+    "sapm": 2.5957235206364992,
+    "def": 0.5,
+    "td15": 0.0,
+    "tdacc": 0.0,
+    "tddef": 0.6666666666666667,
+    "sub15": 0.0,
+    "ctrl": 0.018647439085032323,
+    "kd_pf": 0.6,
+    "kd_abs_pf": 0.0,
+    "dist": 0.8448275862068966,
+    "clinch": 0.08908045977011494,
+    "ground": 0.06609195402298851,
+    "head": 0.5890804597701149,
+    "body": 0.1925287356321839,
+    "leg": 0.21839080459770116
+   },
+   "weight": {
+    "normal": "Welterweight",
+    "history": {
+     "Welterweight": 5
+    },
+    "last": "Welterweight"
+   },
+   "form": [
+    {
+     "res": "W",
+     "opp": "M. Thirteen",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2026-09-23",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Calder 0"
+    },
+    {
+     "res": "L",
+     "opp": "N. Fourteen",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2026-06-05",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Calder 1"
+    },
+    {
+     "res": "L",
+     "opp": "O. Fifteen",
+     "method": "KO/TKO",
+     "round": "2",
+     "date": "2026-02-15",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Calder 2"
+    },
+    {
+     "res": "W",
+     "opp": "P. Sixteen",
+     "method": "Decision - Split",
+     "round": "3",
+     "date": "2025-10-28",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Calder 3"
+    },
+    {
+     "res": "W",
+     "opp": "Q. Seventeen",
+     "method": "Decision - Unanimous",
+     "round": "3",
+     "date": "2025-07-10",
+     "wc": "Welterweight",
+     "title": false,
+     "event": "DEMO Calder 4"
+    }
+   ],
+   "last_fight_date": "2026-09-23",
+   "style": {
+    "label": "Striker",
+    "tags": [
+     "Volume striker",
+     "Power",
+     "Goes to decision"
+    ],
+    "grap": 0.02,
+    "text": "Calder is a striker first: 84% of his significant strikes land at range, and he throws 5.2 per minute at 53% accuracy while absorbing 2.6. Defensively he stops 67% of takedowns and avoids 50% of strikes. Of 3 UFC wins, 3 by decision. 80% of his UFC fights have gone the distance. He has been knocked out 1 time."
+   }
+  }
+ }
+}
