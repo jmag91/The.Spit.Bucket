@@ -1,40 +1,315 @@
-name: Build and deploy site
-on:
-  schedule:
-    - cron: "17 */6 * * *"
-  push:
-    branches: [main]
-  workflow_dispatch:
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-concurrency:
-  group: pages
-  cancel-in-progress: true
-jobs:
-  build:
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: { python-version: "3.12" }
-      - name: Pull latest tracked lines
-        run: |
-          git fetch origin data --depth=1 2>/dev/null && for f in history.json card.json; do git show origin/data:$f > data/$f 2>/dev/null || true; done || true
-      - name: Card, fighters, news, build
-        run: |
-          python scripts/fetch_card.py
-          python scripts/fighters.py
-          python scripts/news.py
-          python scripts/build.py
-      - uses: actions/upload-pages-artifact@v3
-        with: { path: site }
-  deploy:
-    needs: build
-    runs-on: ubuntu-latest
-    environment: { name: github-pages, url: "${{ steps.d.outputs.page_url }}" }
-    steps:
-      - id: d
-        uses: actions/deploy-pages@v4
+#!/usr/bin/env python3
+"""Build the static site into ./site from data/*.json.   python scripts/build.py"""
+import datetime as dt
+import html
+import json
+import os
+import shutil
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import fighters as F  # noqa: E402
+from common import DATA, ROOT, load_json, ml_to_prob, parse_iso  # noqa: E402
+
+SITE = ROOT / "site"
+REPO = os.environ.get("GITHUB_REPOSITORY", "")
+LIVE_URL = ("https://raw.githubusercontent.com/%s/data/history.json" % REPO) if REPO else ""
+e = html.escape
+
+CSS = """
+:root{--bg:#141413;--panel:#1d1d1b;--panel2:#242422;--line:#3c3c38;--text:#ecebe6;--mute:#a9a8a0;--red:#ff5a4d;--blue:#6aaeff;
+--amber:#f2c75c;--green:#6fdc9a;--redbg:#4a2420;--bluebg:#1f3550;--amberbg:#3d3416;--greenbg:#1d3a2b;--neutralbg:#33332f}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif}
+a{color:var(--blue)}a:hover{color:#a9d0ff}
+.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 56px;display:flex;flex-direction:column;gap:16px}
+.disp{font-family:'Oswald','Bebas Neue','Arial Narrow',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
+.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
+.nav a{display:inline-flex;align-items:center;min-height:44px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.tag{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--neutralbg);color:#d8d7d0}
+.t-red{background:var(--redbg);color:var(--red)}.t-blue{background:var(--bluebg);color:var(--blue)}.t-amber{background:var(--amberbg);color:var(--amber)}.t-green{background:var(--greenbg);color:var(--green)}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+h2{font-size:22px;margin:0}h3{font-size:15px;margin:0;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
+.src{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.side{display:flex;flex-direction:column;gap:14px;min-width:0}
+.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
+.row:last-child{border:0}.row span:first-child{color:var(--mute)}.row b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+.alert{border-radius:10px;padding:12px 14px;font-size:14px;border:1px solid}
+.alert.warn{background:var(--amberbg);border-color:#6b5a22;color:var(--amber)}
+.alert.ok{background:var(--panel2);border-color:var(--line);color:#d8d7d0}
+.form{display:flex;flex-wrap:wrap;gap:6px}.form>div{flex:1 1 120px;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
+.res{display:inline-flex;justify-content:center;width:24px;border-radius:6px;font-weight:800;font-size:12px;padding:2px 0}
+.small{font-size:13px;color:var(--mute)}
+.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;display:flex}
+.news a{display:block;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);font-size:14px}
+.news a:last-child{border:0}.news a:hover{color:var(--blue)}
+.bout{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;text-decoration:none;color:var(--text)}
+.bout:hover{border-color:#66665e}
+.bout .n{flex:1 1 200px;min-width:0;font-weight:700;font-size:20px;line-height:1.15}
+.mid{flex:0 1 200px;text-align:center;font-size:13px;color:var(--mute)}
+.chartbox{position:relative;width:100%}
+svg text{font-family:Inter,system-ui,sans-serif}
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+/* cover */
+.cover{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden;
+background:radial-gradient(ellipse at 50% 38%,#2a1412 0,#141413 62%)}
+.cover svg.oct{position:absolute;inset:0;margin:auto;width:min(120vmin,1100px);height:auto;opacity:.16}
+.cover .in{position:relative;display:flex;flex-direction:column;align-items:center;gap:28px}
+.kick{font-size:13px;letter-spacing:.42em;color:var(--mute);text-transform:uppercase}
+.title{font-family:'Anton','Oswald',Impact,'Arial Narrow',sans-serif;text-transform:uppercase;line-height:.92;margin:0;font-weight:400;
+font-size:clamp(56px,15vw,168px);letter-spacing:.01em;transform:skewX(-8deg);color:#f6f5f0;
+text-shadow:0 3px 0 #b1241b,0 6px 0 #6e1510,0 12px 30px rgba(255,60,45,.35)}
+.title span{display:block}.title .r{color:var(--red)}
+.rule{width:min(520px,70vw);height:4px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
+.enter{font-family:'Oswald',Impact,sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:20px;font-weight:600;color:#fff;
+background:#d9241a;border:2px solid #ff6a5e;border-radius:6px;padding:16px 40px;min-height:56px;text-decoration:none;display:inline-flex;align-items:center;
+box-shadow:0 0 12px #ff3b2e,0 0 32px rgba(255,59,46,.65),0 0 70px rgba(255,59,46,.35),inset 0 0 14px rgba(255,150,140,.35);
+animation:glow 2.4s ease-in-out infinite;transition:transform .15s}
+.enter:hover{color:#fff;transform:scale(1.04)}.enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@keyframes glow{0%,100%{box-shadow:0 0 12px #ff3b2e,0 0 32px rgba(255,59,46,.65),0 0 70px rgba(255,59,46,.35),inset 0 0 14px rgba(255,150,140,.35)}
+50%{box-shadow:0 0 18px #ff5a4d,0 0 46px rgba(255,59,46,.85),0 0 100px rgba(255,59,46,.5),inset 0 0 18px rgba(255,170,160,.5)}}
+@media(prefers-reduced-motion:reduce){.enter{animation:none}}
+.fine{font-size:12px;color:var(--mute);max-width:46ch}
+"""
+
+FONTS = '<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">'
+
+
+def page(title, body, extra_head="", css_extra=""):
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
+            '<title>%s</title>%s<style>%s%s</style>%s</head><body>%s</body></html>' % (e(title), FONTS, CSS, css_extra, extra_head, body))
+
+
+def pc(x):
+    return F.pc(x)
+
+
+def fmt_ml(v):
+    return "n/a" if v is None else ("+%d" % v if v > 0 else "%d" % v)
+
+
+def when_label(iso_s):
+    return '<time datetime="%s" data-local>%s</time>' % (e(iso_s or ""), e((iso_s or "")[:16].replace("T", " ") + " UTC"))
+
+
+# ------------------------------------------------------------------ cover
+def cover(card):
+    pts = " ".join("%.1f,%.1f" % (500 + 480 * __import__("math").cos(__import__("math").radians(22.5 + 45 * i)),
+                                 500 + 480 * __import__("math").sin(__import__("math").radians(22.5 + 45 * i))) for i in range(8))
+    oct_svg = ('<svg class="oct" viewBox="0 0 1000 1000" aria-hidden="true"><polygon points="%s" fill="none" stroke="#ff5a4d" stroke-width="6"/>'
+               '<polygon points="%s" fill="none" stroke="#ff5a4d" stroke-width="2" transform="translate(500 500) scale(.82) translate(-500 -500)"/></svg>' % (pts, pts))
+    ev = card["event"] if card else None
+    sub = ("%s &middot; %s" % (e(ev["name"]), e(ev["date"]))) if ev else "Fight card loading"
+    body = ('<main class="cover">%s<div class="in"><div class="kick">Fight week briefing</div>'
+            '<h1 class="title"><span>The Spit</span><span class="r">Bucket</span></h1><div class="rule"></div>'
+            '<div class="kick" style="letter-spacing:.2em">%s</div>'
+            '<a class="enter" href="card.html">Enter the Octagon</a>'
+            '<p class="fine">Fan-made stats and line tracking. Not affiliated with or endorsed by any promotion. Not betting advice.</p></div></main>' % (oct_svg, sub))
+    return page("The Spit Bucket", body)
+
+
+# ------------------------------------------------------------------ card page
+def card_page(card, hist, demo):
+    ev = card["event"]
+    segs = {}
+    for b in card["bouts"]:
+        segs.setdefault(b["segment"] or "Card", []).append(b)
+    out = ['<div class="wrap"><div class="nav"><a href="index.html">The Spit Bucket</a><span class="src">Updated <span id="upd"></span></span></div>']
+    if demo:
+        out.append('<div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers and line moves, built to preview the layout.</div>')
+    out.append('<div class="panel"><div class="tags"><span class="tag t-red">%s</span></div><h2 class="disp" style="font-size:34px;margin-top:8px">%s</h2>'
+               '<div class="small">%s &middot; %s</div></div>' % (e(card.get("event", {}).get("source", "") and "Next card"), e(ev["name"]), when_label(ev["start"]), e(ev.get("venue") or "")))
+    for seg, bs in segs.items():
+        out.append('<h3>%s</h3>' % e(seg))
+        for b in bs:
+            h = hist.get("bouts", {}).get(b["id"], {}).get("points", [])
+            last = h[-1] if h else None
+            line = ("%s / %s" % (fmt_ml(last[1]), fmt_ml(last[2]))) if last else "Line not tracked yet"
+            out.append('<a class="panel bout" href="bout/%s.html"><div class="n">%s<div class="small" style="font-weight:400">%s</div></div>'
+                       '<div class="mid">%s &middot; %d rds<div style="font-size:16px;color:var(--text);font-weight:700;margin-top:2px">%s</div><div>%d line changes</div></div>'
+                       '<div class="n" style="text-align:right">%s<div class="small" style="font-weight:400">%s</div></div></a>' % (
+                           e(b["id"]), e(b["red"]["name"]), e(b["red"].get("record") or ""), e(b["weight_class"] or "Weight n/a"), b["rounds"], e(line),
+                           max(len(h) - 1, 0), e(b["blue"]["name"]), e(b["blue"].get("record") or "")))
+    out.append('</div>')
+    js = ("<script>document.querySelectorAll('time[data-local]').forEach(function(t){var d=new Date(t.getAttribute('datetime'));"
+          "if(!isNaN(d))t.textContent=d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})});"
+          "document.getElementById('upd').textContent=new Date(%s).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})</script>" % json.dumps(hist.get("updated") or dt.datetime.now(dt.timezone.utc).isoformat()))
+    return page("Fight card · The Spit Bucket", "".join(out) + js)
+
+
+# ------------------------------------------------------------------ bout page
+def side_html(p, corner, bout, news, note):
+    col = "red" if corner == "red" else "blue"
+    nm = p["name"]
+    out = ['<section class="side">']
+    rec = p.get("record")
+    recs = ("%d-%d-%d UFC" % (rec["w"], rec["l"], rec["d"])) if rec else "No UFC fights on file"
+    out.append('<div class="panel"><div class="tags"><span class="tag t-%s">%s corner</span></div><div class="disp" style="font-size:34px;line-height:1.05;margin-top:8px">%s</div>'
+               '<div class="small">%s%s</div></div>' % (col, corner.title(), e(nm), e(recs), (" &middot; listed " + e(bout[corner].get("record") or "")) if bout[corner].get("record") else ""))
+    out.append('<div class="alert %s"><b>Weight class.</b> %s</div>' % (note["level"], e(note["text"])))
+    t = p["tape"]
+    rows = [("Age", t.get("age")), ("Height", t.get("height")), ("Reach", ('%s"' % t["reach"]) if t.get("reach") else None), ("Stance", t.get("stance"))]
+    out.append('<div class="panel"><h3>Tale of the tape</h3>%s</div>' % "".join('<div class="row"><span>%s</span><b>%s</b></div>' % (e(a), e(str(b if b is not None else "n/a"))) for a, b in rows))
+    if not p["found"]:
+        out.append('<div class="panel"><h3>Fight history</h3><p class="small">No UFC fights found for this name in the stats source. Either a UFC debut, or the name is spelled differently there. Style analysis is skipped rather than guessed.</p></div>')
+    else:
+        r = p.get("rates")
+        if r:
+            srows = [("Sig. strikes landed / min", F.f1(r["slpm"])), ("Striking accuracy", pc(r["acc"])), ("Sig. strikes absorbed / min", F.f1(r["sapm"])),
+                     ("Striking defense", pc(r["def"])), ("Takedowns / 15 min", F.f1(r["td15"])), ("Takedown accuracy", pc(r["tdacc"])),
+                     ("Takedown defense", pc(r["tddef"])), ("Submission attempts / 15", F.f1(r["sub15"])), ("Control time share", pc(r["ctrl"])),
+                     ("Knockdowns / fight", F.f1(r["kd_pf"], 2))]
+            out.append('<div class="panel"><h3>Stats</h3>%s<div class="small" style="margin-top:8px">Computed from %d UFC fights with round data. Source: UFCStats mirror.</div></div>' % (
+                "".join('<div class="row"><span>%s</span><b>%s</b></div>' % (e(a), e(b)) for a, b in srows), p["stat_fights"]))
+        fin = p["finish"]
+        w, l = rec["w"], rec["l"]
+
+        def seg_bar(vals):
+            tot = sum(v for v, _ in vals) or 1
+            return '<div class="bar">%s</div>' % "".join('<div title="%s" style="flex:%d;background:%s"></div>' % (e(n_), v, c) for (v, n_), c in zip(vals, ("#ff5a4d", "#b9a2ff", "#6aaeff")) if v)
+        out.append('<div class="panel"><h3>How he finishes</h3><div class="small" style="margin:6px 0">Wins (%d)</div>%s'
+                   '<div class="small" style="margin:6px 0">KO/TKO %d &middot; Submission %d &middot; Decision %d%s</div>'
+                   '<div class="small" style="margin:10px 0 6px">Losses (%d): KO/TKO %d &middot; Submission %d &middot; Decision %d</div>'
+                   '<div class="row"><span>UFC fights that went the distance</span><b>%s</b></div>%s</div>' % (
+                       w, seg_bar([(fin["wins_ko"], "KO/TKO"), (fin["wins_sub"], "Submission"), (fin["wins_dec"], "Decision")]),
+                       fin["wins_ko"], fin["wins_sub"], fin["wins_dec"], (" &middot; Other %d" % fin["wins_other"]) if fin["wins_other"] else "",
+                       l, fin["loss_ko"], fin["loss_sub"], fin["loss_dec"], pc(fin["dec_rate"]),
+                       ('<div class="row"><span>Average finishing round</span><b>%s</b></div>' % F.f1(fin["avg_finish_round"])) if fin["avg_finish_round"] else ""))
+        st = p["style"]
+        tags = "".join('<span class="tag t-%s">%s</span>' % (("amber" if "Chin" in x else "green" if x in ("Finisher", "Power") else "blue"), e(x)) for x in st["tags"])
+        out.append('<div class="panel"><h3>Fighting style</h3><div class="disp" style="font-size:26px;margin:6px 0">%s</div><div class="tags" style="margin-bottom:10px">%s</div>'
+                   '<p style="margin:0;font-size:15px">%s</p><div class="small" style="margin-top:8px">Rule-based read of this fighter\'s UFC fights, not an opinion.</div></div>' % (e(st["label"]), tags, e(st["text"])))
+        fm = []
+        for f in p["form"]:
+            cls = {"W": "t-green", "L": "t-red"}.get(f["res"], "")
+            fm.append('<div><span class="res tag %s">%s</span><div style="font-weight:600;margin-top:4px">%s</div><div class="small">%s &middot; %s</div></div>' % (
+                cls, e(f["res"]), e(f["opp"]), e(f["method"].replace("Decision - ", "Dec ")), e((f["date"] or "")[:7])))
+        out.append('<div class="panel"><h3>Last %d fights</h3><div class="form" style="margin-top:8px">%s</div></div>' % (len(p["form"]), "".join(fm)))
+    items = "".join('<a href="%s" target="_blank" rel="noopener noreferrer">%s<div class="small">%s &middot; %s</div></a>' % (e(n["url"]), e(n["title"]), e(n["source"]), e(n["date"])) for n in news)
+    out.append('<div class="panel"><h3>In the news, past 7 days</h3><div class="news" style="margin-top:6px">%s</div><div class="src" style="margin-top:8px">Headlines via Google News RSS</div></div>' % (
+        items or '<p class="small" style="margin:6px 0 0">No headlines found in the past 7 days, or the news source did not respond this run.</p>'))
+    out.append('</section>')
+    return "".join(out)
+
+
+CHART_JS = r"""
+(function(){
+var box=document.getElementById('chart'),meta=JSON.parse(document.getElementById('chartmeta').textContent);
+var data=JSON.parse(document.getElementById('chartdata').textContent);
+var RED='#ff5a4d',BLUE='#6aaeff',GRID='#3c3c38',MUTE='#a9a8a0';
+function prob(ml){return ml>0?100/(ml+100):-ml/(-ml+100)}
+function fm(v){return v>0?'+'+v:''+v}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function render(){
+ var pts=(data.points||[]).map(function(p){return{t:Date.parse(p[0]),r:p[1],b:p[2],s:p[3]}}).filter(function(p){return !isNaN(p.t)});
+ var W=Math.max(320,box.clientWidth),H=W<560?300:360,m={l:48,r:16,t:14,b:44},iw=W-m.l-m.r,ih=H-m.t-m.b;
+ var start=Date.parse(meta.start),t1=start,t0=start-7*864e5,now=Date.now();
+ if(pts.length&&pts[0].t<t0)t0=pts[0].t;
+ var dom1=Math.min(t1,Math.max(now,pts.length?pts[pts.length-1].t:now)+2*36e5);
+ if(!pts.length){box.innerHTML='<div class="small" style="padding:28px 0;text-align:center">No line recorded yet. Tracking runs every 5 minutes in the 7 days before the fight, and only if a free line source has this bout.</div>';return}
+ var all=[];pts.forEach(function(p){all.push(prob(p.r),prob(p.b))});
+ var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=Math.max(.03,(hi-lo)*.2);lo=Math.max(.02,lo-pad);hi=Math.min(.98,hi+pad);
+ function X(t){return m.l+(t-t0)/(dom1-t0)*iw}function Y(p){return m.t+(1-(p-lo)/(hi-lo))*ih}
+ var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Line movement chart, '+esc(meta.red)+' and '+esc(meta.blue)+'">';
+ // y gridlines at nice American-odds values
+ var cand=[-1000,-600,-400,-300,-250,-200,-175,-150,-130,-115,100,115,130,150,175,200,250,300,400,600,1000],shown=0;
+ cand.forEach(function(v){var p=prob(v);if(p>lo&&p<hi){shown++;var y=Y(p);s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="'+GRID+'" stroke-width="1"/><text x="'+(m.l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+MUTE+'">'+fm(v)+'</text>'}});
+ if(shown<2){[lo,hi].forEach(function(p){var v=p>=.5?Math.round(-100*p/(1-p)):Math.round(100*(1-p)/p),y=Y(p);s+='<text x="'+(m.l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+MUTE+'">'+fm(v)+'</text>'})}
+ // x ticks: each day
+ var d0=new Date(t0);d0.setHours(24,0,0,0);
+ for(var t=d0.getTime();t<=dom1;t+=864e5){var x=X(t);s+='<line x1="'+x+'" x2="'+x+'" y1="'+m.t+'" y2="'+(m.t+ih)+'" stroke="'+GRID+'" stroke-width="1" stroke-dasharray="2 4"/><text x="'+x+'" y="'+(H-22)+'" text-anchor="middle" font-size="11" fill="'+MUTE+'">'+new Date(t).toLocaleDateString([], {weekday:'short',day:'numeric'})+'</text>'}
+ s+='<text x="'+(m.l+iw)+'" y="'+(H-6)+'" text-anchor="end" font-size="11" fill="'+MUTE+'">Fight starts '+esc(new Date(start).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))+'</text>';
+ if(now>t0&&now<dom1)s+='<line x1="'+X(now)+'" x2="'+X(now)+'" y1="'+m.t+'" y2="'+(m.t+ih)+'" stroke="'+MUTE+'" stroke-width="1"/><text x="'+(X(now)-4)+'" y="'+(m.t+11)+'" text-anchor="end" font-size="11" fill="'+MUTE+'">now</text>';
+ // step-after solid lines, extended to the latest check so the line keeps moving forward
+ var tend=Math.min(Math.max(now,pts[pts.length-1].t),dom1);
+ function path(k){var d='M'+X(pts[0].t)+' '+Y(prob(pts[0][k]));for(var i=1;i<pts.length;i++){d+=' H'+X(pts[i].t)+' V'+Y(prob(pts[i][k]))}return d+' H'+X(tend)}
+ s+='<path d="'+path('r')+'" fill="none" stroke="'+RED+'" stroke-width="2.5" stroke-linejoin="round"/><path d="'+path('b')+'" fill="none" stroke="'+BLUE+'" stroke-width="2.5" stroke-linejoin="round"/>';
+ // a dot at every recorded change (the first dot is the opening line)
+ pts.forEach(function(p,i){['r','b'].forEach(function(k){var c=k==='r'?RED:BLUE,nm=k==='r'?meta.red:meta.blue;
+   var tip=nm+' '+fm(p[k])+' · '+new Date(p.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(i?'':' (first reading)')+' · '+p.s;
+   s+='<circle cx="'+X(p.t)+'" cy="'+Y(prob(p[k]))+'" r="4.5" fill="#141413" stroke="'+c+'" stroke-width="2.5"><title>'+esc(tip)+'</title></circle>'})});
+ s+='</svg>';box.innerHTML=s;
+ var l=pts[pts.length-1],f=pts[0];
+ document.getElementById('cur').innerHTML='<b>'+esc(meta.red)+' '+fm(l.r)+'</b> &nbsp;/&nbsp; <b>'+esc(meta.blue)+' '+fm(l.b)+'</b>';
+ document.getElementById('open').textContent='Opened '+fm(f.r)+' / '+fm(f.b)+' · '+(pts.length-1)+' change'+(pts.length===2?'':'s')+' · source: '+l.s;
+}
+function stamp(u){document.getElementById('chk').textContent=u?'Tracker last ran '+new Date(u).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}
+function pull(){
+ if(!meta.live)return;
+ fetch(meta.live+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var b=j.bouts&&j.bouts[meta.id];if(b){data=b;}stamp(j.updated);render()}).catch(function(){});
+}
+render();stamp(meta.updated);pull();setInterval(pull,300000);window.addEventListener('resize',render);
+})();
+"""
+
+
+def bout_page(card, bout, hist, fighters, news, demo):
+    ev = card["event"]
+    red = fighters[bout["red"]["name"]]
+    blue = fighters[bout["blue"]["name"]]
+    rn = F.weight_note(red, bout["weight_class"])
+    bn = F.weight_note(blue, bout["weight_class"])
+    ed = dt.date.fromisoformat(ev["date"])
+    keys = F.matchup(red, blue, ed)
+    h = hist.get("bouts", {}).get(bout["id"], {"points": []})
+    meta = {"id": bout["id"], "red": bout["red"]["name"], "blue": bout["blue"]["name"], "start": ev["start"], "live": LIVE_URL, "updated": hist.get("updated")}
+    tags = ['<span class="tag t-red">%s</span>' % e(bout["segment"] or "Card"), '<span class="tag">%s &middot; %d rounds</span>' % (e(bout["weight_class"] or "Weight n/a"), bout["rounds"])]
+    if rn["outside"]:
+        tags.append('<span class="tag t-amber">%s outside normal weight</span>' % e(bout["red"]["name"].split()[-1]))
+    if bn["outside"]:
+        tags.append('<span class="tag t-amber">%s outside normal weight</span>' % e(bout["blue"]["name"].split()[-1]))
+    out = ['<div class="wrap"><div class="nav"><a href="../card.html">Back to the card</a><a href="../index.html">The Spit Bucket</a></div>']
+    if demo:
+        out.append('<div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers and line moves.</div>')
+    out.append('<div class="panel"><div class="tags">%s</div><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px">'
+               '<div class="disp" style="font-size:clamp(28px,6vw,48px);line-height:1.05;color:var(--red)">%s</div><div class="disp" style="font-size:clamp(28px,6vw,48px);line-height:1.05;color:var(--blue);text-align:right">%s</div></div>'
+               '<div class="small" style="margin-top:6px">%s</div></div>' % ("".join(tags), e(bout["red"]["name"]), e(bout["blue"]["name"]), when_label(ev["start"])))
+    out.append('<div class="panel" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><h2 class="disp">Line movement</h2><span class="src" id="chk"></span></div>'
+               '<div id="cur" style="font-size:18px"></div><div class="legend"><span><i class="dot" style="background:var(--red)"></i>%s</span><span><i class="dot" style="background:var(--blue)"></i>%s</span>'
+               '<span class="small" id="open"></span></div><div class="chartbox" id="chart"></div>'
+               '<div class="small">Moneyline, American odds. A dot marks each moment the line changed; the line steps to the new price and carries forward until the next change. Hover or tap a dot for its time. '
+               'Checked every 5 minutes in the 7 days before the fight (GitHub may delay scheduled runs, so a gap is not always a quiet market). Not betting advice.</div></div>' % (e(bout["red"]["name"]), e(bout["blue"]["name"])))
+    out.append('<div class="cols">%s%s</div>' % (side_html(red, "red", bout, news.get(bout["red"]["name"], []), rn), side_html(blue, "blue", bout, news.get(bout["blue"]["name"], []), bn)))
+    kh = "".join('<div class="row" style="display:block"><b style="display:block;text-align:left">%s</b><span style="color:var(--text)">%s</span></div>' % (e(a), e(b)) for a, b in keys)
+    out.append('<div class="panel"><h2 class="disp">How the styles play into this fight</h2>%s<div class="small" style="margin-top:8px">Generated by fixed rules from the numbers above; it spots matchups, it does not predict winners.</div></div>' % (
+        kh or '<p class="small">Not enough stat history on one or both fighters to compare styles.</p>'))
+    out.append('</div>')
+    head_data = ('<script id="chartmeta" type="application/json">%s</script><script id="chartdata" type="application/json">%s</script>' % (
+        json.dumps(meta).replace("</", "<\\/"), json.dumps(h).replace("</", "<\\/")))
+    tz = ("<script>document.querySelectorAll('time[data-local]').forEach(function(t){var d=new Date(t.getAttribute('datetime'));"
+          "if(!isNaN(d))t.textContent=d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})})</script>")
+    return page("%s vs %s · The Spit Bucket" % (bout["red"]["name"], bout["blue"]["name"]), "".join(out) + head_data + tz + "<script>" + CHART_JS + "</script>")
+
+
+def main():
+    card = load_json(DATA / "card.json")
+    fighters = (load_json(DATA / "fighters.json") or {}).get("fighters", {})
+    hist = load_json(DATA / "history.json", {"bouts": {}})
+    news = load_json(DATA / "news.json", {})
+    demo = bool(card and card["event"].get("source") == "demo")
+    if SITE.exists():
+        shutil.rmtree(SITE)
+    (SITE / "bout").mkdir(parents=True)
+    (SITE / ".nojekyll").write_text("")
+    (SITE / "index.html").write_text(cover(card), encoding="utf-8")
+    if not card:
+        (SITE / "card.html").write_text(page("Fight card", '<div class="wrap"><div class="panel"><h2>No card yet</h2><p>No upcoming card was found. See README: fill in card_override.json.</p></div></div>'), encoding="utf-8")
+        return
+    (SITE / "card.html").write_text(card_page(card, hist, demo), encoding="utf-8")
+    n = 0
+    for b in card["bouts"]:
+        if b["red"]["name"] not in fighters or b["blue"]["name"] not in fighters:
+            print("  skip %s: no fighter profile (run fighters.py)" % b["id"])
+            continue
+        (SITE / "bout" / (b["id"] + ".html")).write_text(bout_page(card, b, hist, fighters, news, demo), encoding="utf-8")
+        n += 1
+    print("built cover, card and %d bout pages -> %s" % (n, SITE))
+
+
+if __name__ == "__main__":
+    main()
