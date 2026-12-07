@@ -1,0 +1,37 @@
+name: Update betting lines
+on:
+  schedule:
+    - cron: "*/5 * * * *"   # GitHub may delay or skip scheduled runs; 5 minutes is the minimum it allows
+  workflow_dispatch:
+concurrency:
+  group: odds
+  cancel-in-progress: false
+permissions:
+  contents: write
+jobs:
+  track:
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+      - name: Restore saved history from the data branch
+        run: |
+          git fetch origin data --depth=1 2>/dev/null && git show origin/data:history.json > data/history.json 2>/dev/null || true
+          git show origin/data:tracker_state.json > data/tracker_state.json 2>/dev/null || true
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - name: Refresh card if needed, then record lines
+        env:
+          ODDS_API_KEY: ${{ secrets.ODDS_API_KEY }}
+        run: |
+          [ -f data/card.json ] || python scripts/fetch_card.py
+          git show origin/data:card.json > data/card.json 2>/dev/null || true
+          python scripts/track_odds.py
+      - name: Publish history to the data branch (one commit, force-pushed, so the repo never grows)
+        run: |
+          [ -f data/history.json ] || exit 0
+          d=$(mktemp -d); cp data/history.json "$d/"; cp data/tracker_state.json "$d/" 2>/dev/null || true
+          cp data/card.json "$d/" 2>/dev/null || true
+          cd "$d"; git init -q -b data; git config user.name "spit-bucket-bot"; git config user.email "bot@users.noreply.github.com"
+          git add -A; git commit -qm "lines $(date -u +%FT%TZ)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" data
