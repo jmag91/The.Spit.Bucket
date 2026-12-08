@@ -47,16 +47,25 @@ h2{font-size:22px;margin:0}h3{font-size:15px;margin:0;color:var(--mute);text-tra
 .bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;display:flex}
 .news a{display:block;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);font-size:14px}
 .news a:last-child{border:0}.news a:hover{color:var(--blue)}
-.bout{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;text-decoration:none;color:var(--text);position:relative;
-background:linear-gradient(180deg,#3a1b18 0,#241210 55%,#1b0e0d 100%);border:1px solid #b3392f;border-radius:14px;
-box-shadow:0 0 0 1px rgba(255,110,95,.25),0 0 14px rgba(255,59,46,.5),0 0 38px rgba(255,59,46,.25),inset 0 1px 0 rgba(255,170,160,.28),0 6px 0 #5a1712,0 12px 18px rgba(0,0,0,.6);
-transition:transform .14s ease,box-shadow .14s ease,border-color .14s;animation:neon 3.2s ease-in-out infinite}
-.bout:hover{transform:translateY(-3px);border-color:#ff7366;color:var(--text);
-box-shadow:0 0 0 1px rgba(255,130,115,.5),0 0 22px rgba(255,59,46,.8),0 0 56px rgba(255,59,46,.4),inset 0 1px 0 rgba(255,190,180,.4),0 9px 0 #5a1712,0 16px 22px rgba(0,0,0,.6)}
-.bout:active{transform:translateY(5px);box-shadow:0 0 0 1px rgba(255,130,115,.5),0 0 16px rgba(255,59,46,.7),inset 0 2px 8px rgba(0,0,0,.45),0 1px 0 #5a1712,0 3px 6px rgba(0,0,0,.6)}
-.bout:focus-visible{outline:3px solid #fff;outline-offset:4px}
-.bout .go{flex:0 0 100%;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:#ff9a90;font-weight:700}
-@keyframes neon{0%,100%{filter:brightness(1)}50%{filter:brightness(1.12)}}
+.blk{font-family:'Russo One','Arial Black',Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
+.blk .small,.n .small{font-family:Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0}
+/* matchup buttons: glossy raised bubbles, each with its own glow colour (--c = r,g,b ; --cl = lighter r,g,b) */
+.bout{--c:255,59,46;--cl:255,150,140;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;text-decoration:none;color:var(--text);position:relative;
+padding:20px 24px;border-radius:26px;border:1px solid rgba(var(--cl),.55);
+background:radial-gradient(110% 80% at 28% -10%,rgba(255,255,255,.30) 0,rgba(255,255,255,0) 52%),
+linear-gradient(180deg,rgba(var(--c),.62) 0,rgba(var(--c),.26) 50%,rgba(var(--c),.10) 100%),#150c0b;
+box-shadow:inset 0 2px 2px rgba(255,255,255,.6),inset 0 -14px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08),
+0 9px 0 rgba(var(--c),.38),0 0 20px rgba(var(--c),.6),0 0 54px rgba(var(--c),.3),0 18px 24px rgba(0,0,0,.65);
+transition:transform .14s ease,box-shadow .14s ease;animation:neon 3.2s ease-in-out infinite}
+.bout::before{content:"";position:absolute;left:5%;right:5%;top:5px;height:30%;border-radius:22px 22px 60% 60%/22px 22px 36% 36%;
+background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));pointer-events:none}
+.bout>*{position:relative}
+.bout:hover{transform:translateY(-4px);color:var(--text);box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset 0 -14px 22px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12),
+0 13px 0 rgba(var(--c),.38),0 0 30px rgba(var(--c),.85),0 0 74px rgba(var(--c),.45),0 24px 28px rgba(0,0,0,.65)}
+.bout:active{transform:translateY(8px);box-shadow:inset 0 2px 2px rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.5),0 1px 0 rgba(var(--c),.38),0 0 18px rgba(var(--c),.7),0 4px 8px rgba(0,0,0,.6)}
+.bout:focus-visible{outline:3px solid #fff;outline-offset:5px}
+.bout .go{flex:0 0 100%;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgb(var(--cl));font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+@keyframes neon{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
 @media(prefers-reduced-motion:reduce){.bout{animation:none;transition:none}.bulb{animation:none!important}}
 .hdr{display:flex;align-items:center;gap:14px}.avatar{flex:0 0 auto;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--line);background:var(--panel2)}
 .avatar.red{border-color:var(--red)}.avatar.blue{border-color:var(--blue)}
@@ -69,8 +78,9 @@ box-shadow:0 0 0 1px rgba(255,130,115,.5),0 0 22px rgba(255,59,46,.8),0 0 56px r
 dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:min(440px,92vw);padding:20px}
 dialog::backdrop{background:rgba(0,0,0,.65)}dialog button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
 
-.bout .n{flex:1 1 200px;min-width:0;font-weight:700;font-size:20px;line-height:1.15}
+.bout .n{flex:1 1 200px;min-width:0;font-size:19px;line-height:1.2;text-shadow:0 2px 3px rgba(0,0,0,.55)}
 .mid{flex:0 1 200px;text-align:center;font-size:13px;color:var(--mute)}
+.bout .mid,.bout .n .small{color:#f3e6e4;text-shadow:0 1px 2px rgba(0,0,0,.7)}
 @media(max-width:600px){.bout .n,.bout .n[style]{flex:1 1 100%!important;text-align:left!important}.mid{flex:1 1 100%;order:3}.bout .n:last-of-type{order:2}.bout .go{order:4}.bout{gap:8px}}
 .chartbox{position:relative;width:100%}
 svg text{font-family:Inter,system-ui,sans-serif}
@@ -98,7 +108,7 @@ animation:glow 2.4s ease-in-out infinite;transition:transform .15s}
 .fine{font-size:12px;color:var(--mute);max-width:46ch}
 """
 
-FONTS = '<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">'
+FONTS = '<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">'
 
 
 INSTALL_JS = r"""
@@ -134,6 +144,16 @@ def page(title, body, root="", extra_head="", css_extra=""):
     return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
             '<title>%s</title>%s%s<style>%s%s</style>%s</head><body>%s%s</body></html>' % (
                 e(title), head, FONTS, CSS, css_extra, extra_head, body, install_block(root)))
+
+
+GLOWS = [(255, 59, 46), (40, 150, 255), (40, 220, 120), (176, 96, 255), (255, 190, 40),
+         (30, 220, 230), (255, 70, 170), (255, 122, 30), (170, 230, 40), (110, 120, 255)]
+
+
+def glow_vars(i):
+    r, g, b = GLOWS[i % len(GLOWS)]
+    lt = tuple(int(v + (255 - v) * .55) for v in (r, g, b))
+    return "--c:%d,%d,%d;--cl:%d,%d,%d" % ((r, g, b) + lt)
 
 
 def pc(x):
@@ -249,10 +269,10 @@ def card_page(card, hist, demo):
             h = hist.get("bouts", {}).get(b["id"], {}).get("points", [])
             last = h[-1] if h else None
             line = ("%s / %s" % (fmt_ml(last[1]), fmt_ml(last[2]))) if last else "Line not tracked yet"
-            out.append('<a class="panel bout" href="bout/%s.html"><div class="n">%s<div class="small" style="font-weight:400">%s</div></div>'
+            out.append('<a class="panel bout" style="%s" href="bout/%s.html"><div class="n blk">%s<div class="small" style="font-weight:400">%s</div></div>'
                        '<div class="mid">%s &middot; %d rds<div style="font-size:16px;color:var(--text);font-weight:700;margin-top:2px">%s</div><div>%d line changes</div></div>'
-                       '<div class="n" style="text-align:right">%s<div class="small" style="font-weight:400">%s</div></div><div class="go">Open matchup &#8250;</div></a>' % (
-                           e(b["id"]), e(b["red"]["name"]), e(b["red"].get("record") or ""), e(b["weight_class"] or "Weight n/a"), b["rounds"], e(line),
+                       '<div class="n blk" style="text-align:right">%s<div class="small" style="font-weight:400">%s</div></div><div class="go">Open matchup &#8250;</div></a>' % (
+                           glow_vars(b["order"] - 1), e(b["id"]), e(b["red"]["name"]), e(b["red"].get("record") or ""), e(b["weight_class"] or "Weight n/a"), b["rounds"], e(line),
                            max(len(h) - 1, 0), e(b["blue"]["name"]), e(b["blue"].get("record") or "")))
     out.append('</div>')
     js = ("<script>document.querySelectorAll('time[data-local]').forEach(function(t){var d=new Date(t.getAttribute('datetime'));"
@@ -290,7 +310,7 @@ def side_html(p, corner, bout, news, note):
     out = ['<section class="side">']
     rec = p.get("record")
     recs = ("%d-%d-%d UFC" % (rec["w"], rec["l"], rec["d"])) if rec else "No UFC fights on file"
-    out.append('<div class="panel"><div class="hdr">%s<div style="min-width:0"><div class="tags"><span class="tag t-%s">%s corner</span></div><div class="disp" style="font-size:32px;line-height:1.05;margin-top:6px">%s</div>'
+    out.append('<div class="panel"><div class="hdr">%s<div style="min-width:0"><div class="tags"><span class="tag t-%s">%s corner</span></div><div class="blk" style="font-size:25px;line-height:1.15;margin-top:6px">%s</div>'
                '<div class="small">%s%s</div></div></div></div>' % (avatar(nm, corner), col, corner.title(), e(nm), e(recs), (" &middot; listed " + e(bout[corner].get("record") or "")) if bout[corner].get("record") else ""))
     out.append('<div class="alert %s"><b>Weight class.</b> %s</div>' % (note["level"], e(note["text"])))
     t = p["tape"]
@@ -390,6 +410,11 @@ render();stamp(meta.updated);pull();setInterval(pull,300000);window.addEventList
 """
 
 
+def hdr_glow(i):
+    v = glow_vars(i)
+    return "%s;border-color:rgba(var(--c),.7);box-shadow:0 0 18px rgba(var(--c),.45),0 0 46px rgba(var(--c),.2)" % v
+
+
 def bout_page(card, bout, hist, fighters, news, demo):
     ev = card["event"]
     red = fighters[bout["red"]["name"]]
@@ -408,9 +433,9 @@ def bout_page(card, bout, hist, fighters, news, demo):
     out = ['<div class="wrap"><div class="nav"><a href="../card.html">Back to the card</a><a href="../index.html">The Spit Bucket</a></div>']
     if demo:
         out.append('<div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers and line moves.</div>')
-    out.append('<div class="panel"><div class="tags">%s</div><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px">'
-               '<div class="disp" style="font-size:clamp(28px,6vw,48px);line-height:1.05;color:var(--red)">%s</div><div class="disp" style="font-size:clamp(28px,6vw,48px);line-height:1.05;color:var(--blue);text-align:right">%s</div></div>'
-               '<div class="small" style="margin-top:6px">%s</div></div>' % ("".join(tags), e(bout["red"]["name"]), e(bout["blue"]["name"]), when_label(ev["start"])))
+    out.append('<div class="panel" style="%s"><div class="tags">%s</div><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px">'
+               '<div class="blk" style="font-size:clamp(24px,5.2vw,42px);line-height:1.1;color:var(--red)">%s</div><div class="blk" style="font-size:clamp(24px,5.2vw,42px);line-height:1.1;color:var(--blue);text-align:right">%s</div></div>'
+               '<div class="small" style="margin-top:6px">%s</div></div>' % (hdr_glow(bout["order"] - 1), "".join(tags), e(bout["red"]["name"]), e(bout["blue"]["name"]), when_label(ev["start"])))
     out.append('<div class="panel" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><h2 class="disp">Line movement</h2><span class="src" id="chk"></span></div>'
                '<div id="cur" style="font-size:18px"></div><div class="legend"><span><i class="dot" style="background:var(--red)"></i>%s</span><span><i class="dot" style="background:var(--blue)"></i>%s</span>'
                '<span class="small" id="open"></span></div><div class="chartbox" id="chart"></div>'
