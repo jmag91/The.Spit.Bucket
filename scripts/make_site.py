@@ -69,7 +69,7 @@ background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));poi
 @media(prefers-reduced-motion:reduce){.bout{animation:none;transition:none}.bulb{animation:none!important}}
 .hdr{display:flex;align-items:center;gap:14px}.avatar{flex:0 0 auto;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--line);background:var(--panel2)}
 .avatar.red{border-color:var(--red)}.avatar.blue{border-color:var(--blue)}
-.sign svg{display:block;width:100%;max-width:620px;margin:0 auto;height:auto}
+.sign svg{display:block;width:100%;max-width:1000px;margin:0 auto;height:auto;border-radius:16px;border:1px solid #4a1a3d;box-shadow:0 0 30px rgba(255,63,164,.25)}
 .bulb{animation:bulb 1.4s steps(1) infinite}
 @keyframes bulb{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
 .install{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:12px 0 4px}
@@ -185,73 +185,121 @@ def cover(card):
 
 
 
-# ------------------------------------------------------------------ ring-card sign (original illustration)
-def ring_sign(ev):
-    """An original flat illustration of a ring-card presenter holding a sign overhead. The sign carries the card name,
-    venue and local start time (the time is filled in by the browser so it shows in the viewer's own time zone)."""
+# ------------------------------------------------------------------ billboard on a night-time strip (original illustration)
+def billboard(ev):
+    """An original illustration: a glowing billboard in front of a generic neon city skyline at night. The board carries the card
+    name, venue and local start time (the time is filled in by the browser so it shows in the viewer's own time zone).
+    No real buildings, logos or brands are drawn."""
+    import random
+    rnd = random.Random(11)
     name = (ev.get("name") or "Fight night").upper()
-    lines = textwrap.wrap(name, 20) or [name]
-    fs = 42
+    lines = textwrap.wrap(name, 22) or [name]
+    fs, step = 56, 64
     if len(lines) > 2:
-        lines, fs = textwrap.wrap(name, 26)[:3], 32
+        lines, fs, step = textwrap.wrap(name, 28)[:3], 44, 52
     venue = ev.get("venue") or "Location to be announced"
-    vl = textwrap.wrap(venue, 38)[:(1 if len(lines) > 2 else 2)]
-    y = 76
-    t = ['<text x="380" y="62" text-anchor="middle" font-size="17" letter-spacing="6" fill="#ff9a90" font-weight="700">UP NEXT</text>']
+    vl = textwrap.wrap(venue, 34)[:(1 if len(lines) > 2 else 2)]
+    neon = ["#ff3fa4", "#2fe6ff", "#ffd24a", "#a66bff", "#ff5a4d", "#4dff9a"]
+    out = []
+    # skyline: far layer, then nearer layer with neon edges, lit windows only
+    x = -10
+    layers = []
+    while x < 1010:
+        w = rnd.randint(44, 96)
+        h = rnd.choice([150, 190, 230, 270, 320, 380, 230, 190])
+        layers.append((x, w, h))
+        x += w + rnd.randint(0, 8)
+    far, wins = [], []
+    for (bx, w, h) in layers:
+        top = 540 - h
+        far.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#1b0d33"/>' % (bx, top, w, h))
+        if rnd.random() < .6:
+            c = rnd.choice(neon)
+            far.append('<rect x="%d" y="%d" width="%d" height="4" fill="%s" filter="url(#nb)"/>' % (bx, top, w, c))
+            if rnd.random() < .5:
+                far.append('<rect x="%d" y="%d" width="4" height="%d" fill="%s" opacity=".8" filter="url(#nb)"/>' % (bx + w - 4, top, h * .6, c))
+        for wy in range(top + 14, 530, 16):
+            for wx in range(bx + 8, bx + w - 8, 12):
+                if rnd.random() < .24:
+                    wins.append('<rect x="%d" y="%d" width="5" height="7" fill="%s" opacity="%.2f"/>' % (wx, wy, rnd.choice(["#ffe9a8", "#fff", "#ffc4e8", "#bff4ff"]), rnd.uniform(.55, 1)))
+    # generic observation wheel (circle, spokes, gondola lights) on the left, partly behind the board
+    wheel = ['<g transform="translate(110 330)" opacity=".95"><circle r="120" fill="none" stroke="#2fe6ff" stroke-width="4" filter="url(#nb)"/><circle r="84" fill="none" stroke="#a66bff" stroke-width="2" opacity=".8"/>']
+    for i in range(12):
+        import math
+        an = math.radians(i * 30)
+        wheel.append('<line x1="0" y1="0" x2="%.1f" y2="%.1f" stroke="#2fe6ff" stroke-width="1.5" opacity=".6"/><circle cx="%.1f" cy="%.1f" r="6" fill="%s" filter="url(#nb)"/>' % (
+            120 * math.cos(an), 120 * math.sin(an), 120 * math.cos(an), 120 * math.sin(an), neon[i % len(neon)]))
+    wheel.append('</g><path d="M110 330 L70 540 M110 330 L150 540" stroke="#2fe6ff" stroke-width="4" opacity=".7" filter="url(#nb)"/>')
+    stars = "".join('<circle cx="%d" cy="%d" r="%.1f" fill="#fff" opacity="%.2f"/>' % (rnd.randint(0, 1000), rnd.randint(0, 260), rnd.uniform(.6, 1.6), rnd.uniform(.3, .9)) for _ in range(60))
+    # road: perspective light streaks
+    road = []
+    for i in range(14):
+        xx = 500 + (i - 6.5) * 150
+        road.append('<path d="M%d 540 L%d 640" stroke="%s" stroke-width="%d" opacity=".55"/>' % (500 + (i - 6.5) * 22, xx, "#ff3b3b" if i % 2 else "#fff3c4", 3 + i % 3))
+    bokeh = "".join('<circle cx="%d" cy="%d" r="%d" fill="%s" opacity="%.2f" filter="url(#soft)"/>' % (
+        rnd.randint(0, 1000), rnd.randint(380, 560), rnd.randint(7, 24), rnd.choice(neon), rnd.uniform(.18, .4)) for _ in range(30))
+    refl = "".join('<rect x="%d" y="546" width="%d" height="%d" fill="%s" opacity="%.2f" filter="url(#soft)"/>' % (
+        rnd.randint(0, 990), rnd.randint(3, 7), rnd.randint(40, 90), rnd.choice(neon), rnd.uniform(.25, .5)) for _ in range(34))
+    photo = None
+    for ext in PHOTO_EXT:
+        if (ROOT / "photos" / ("vegas-background.%s" % ext)).exists():
+            photo = "photos/vegas-background.%s" % ext
+            break
+    # billboard text
+    y = 162
+    t = ['<text x="500" y="%d" text-anchor="middle" font-size="22" letter-spacing="9" fill="#ff9ac8" font-weight="700">UP NEXT</text>' % y]
     for ln in lines:
-        y += fs + 6
-        t.append('<text x="380" y="%d" text-anchor="middle" class="disp" font-size="%d" font-weight="700" fill="#fff" style="font-family:Oswald,Anton,Impact,sans-serif">%s</text>' % (y, fs, e(ln)))
-    y += 12
+        y += (10 + fs) if ln is lines[0] else step
+        t.append('<text x="500" y="%d" text-anchor="middle" font-size="%d" fill="#fff" style="font-family:Anton,Oswald,Impact,sans-serif">%s</text>' % (y, fs, e(ln)))
+    y += 14
     for ln in vl:
-        y += 29
-        t.append('<text x="380" y="%d" text-anchor="middle" font-size="23" fill="#ffd7d2">%s</text>' % (y, e(ln)))
-    y += 38
-    t.append('<text id="sg-time" data-iso="%s" x="380" y="%d" text-anchor="middle" font-size="27" font-weight="700" fill="#ffd36b">%s</text>' % (
+        y += 36 if ln is not vl[0] else 32
+        t.append('<text x="500" y="%d" text-anchor="middle" font-size="31" fill="#ffd9ec">%s</text>' % (y, e(ln)))
+    y += 54
+    t.append('<text id="sg-time" data-iso="%s" x="500" y="%d" text-anchor="middle" font-size="40" font-weight="800" fill="#ffd24a">%s</text>' % (
         e(ev["start"]), y, e(ev["start"][:16].replace("T", " ") + " UTC")))
-    bulbs = []
-    k = 0
-    for x in range(140, 630, 40):
-        for yy in (22, 290):
-            bulbs.append('<circle class="bulb" cx="%d" cy="%d" r="5.5" fill="#ffe9a8" filter="url(#bg)" style="animation-delay:%.1fs"/>' % (x, yy, 0 if k % 2 else .7))
+    bulbs, k = [], 0
+    for bx in range(150, 860, 40):
+        for by in (112, 458):
+            bulbs.append('<circle class="bulb" cx="%d" cy="%d" r="6" fill="#fff0b8" filter="url(#bg)" style="animation-delay:%.1fs"/>' % (bx, by, 0 if k % 2 else .7))
             k += 1
-    for yy in range(62, 270, 40):
-        for x in (126, 634):
-            bulbs.append('<circle class="bulb" cx="%d" cy="%d" r="5.5" fill="#ffe9a8" filter="url(#bg)" style="animation-delay:%.1fs"/>' % (x, yy, 0 if k % 2 else .7))
+    for by in range(152, 440, 40):
+        for bx in (122, 878):
+            bulbs.append('<circle class="bulb" cx="%d" cy="%d" r="6" fill="#fff0b8" filter="url(#bg)" style="animation-delay:%.1fs"/>' % (bx, by, 0 if k % 2 else .7))
             k += 1
-    skin, hair, jacket = "#c58b64", "#1e1412", "#d9241a"
-
-    def arm(sx):
-        m = lambda x: x if sx > 0 else 760 - x
-        return ('<path d="M%d 480 L%d 424" stroke="%s" stroke-width="32" stroke-linecap="round" fill="none"/>'
-                '<path d="M%d 424 L%d 308" stroke="%s" stroke-width="22" stroke-linecap="round" fill="none"/>'
-                '<circle cx="%d" cy="298" r="15" fill="%s"/>' % (m(312), m(246), jacket, m(246), m(208), skin, m(208), skin))
-    svg = ('<svg viewBox="0 0 760 712" role="img" aria-label="%s" xmlns="http://www.w3.org/2000/svg">'
-           '<defs><filter id="glow" x="-20%%" y="-20%%" width="140%%" height="140%%"><feGaussianBlur stdDeviation="6" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+    if photo:  # your own photo as the backdrop; a dark wash keeps the billboard readable
+        backdrop = ('<image href="%s" x="0" y="0" width="1000" height="640" preserveAspectRatio="xMidYMid slice"/>'
+                    '<rect width="1000" height="640" fill="#0a0414" opacity=".35"/>' % e(photo))
+        bokeh = refl = ""
+        road = []
+    else:
+        backdrop = ('<rect width="1000" height="640" fill="url(#sky)"/>%s<polygon points="230,540 270,540 400,0 330,0" fill="url(#beam)" opacity=".5"/>'
+                    '<polygon points="770,540 730,540 600,0 670,0" fill="url(#beam)" opacity=".4"/>%s%s%s' % (stars, "".join(far), "".join(wins), "".join(wheel)))
+    svg = ('<svg viewBox="0 0 1000 640" role="img" aria-label="%s" xmlns="http://www.w3.org/2000/svg">'
+           '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07031a"/><stop offset=".55" stop-color="#2a0b3d"/><stop offset="1" stop-color="#8a1f4a"/></linearGradient>'
+           '<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
+           '<linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f2e"/><stop offset="1" stop-color="#0a0510"/></linearGradient>'
+           '<radialGradient id="halo" cx="50%%" cy="50%%" r="50%%"><stop offset="0" stop-color="#ff3fa4" stop-opacity=".55"/><stop offset="1" stop-color="#ff3fa4" stop-opacity="0"/></radialGradient>'
+           '<filter id="nb" x="-50%%" y="-50%%" width="200%%" height="200%%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
+           '<filter id="glow" x="-20%%" y="-20%%" width="140%%" height="140%%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
            '<filter id="bg" x="-200%%" y="-200%%" width="500%%" height="500%%"><feGaussianBlur stdDeviation="3"/></filter>'
-           '<radialGradient id="sp" cx="50%%" cy="50%%" r="50%%"><stop offset="0" stop-color="#ff3b2e" stop-opacity=".35"/><stop offset="1" stop-color="#ff3b2e" stop-opacity="0"/></radialGradient></defs>'
-           '<ellipse cx="380" cy="700" rx="200" ry="14" fill="url(#sp)"/>'
-           # legs, boots, shorts
-           '<rect x="332" y="610" width="34" height="78" rx="14" fill="%s"/><rect x="394" y="610" width="34" height="78" rx="14" fill="%s"/>'
-           '<rect x="326" y="676" width="46" height="20" rx="8" fill="#0e0e0d"/><rect x="388" y="676" width="46" height="20" rx="8" fill="#0e0e0d"/>'
-           '<path d="M316 566 H444 L452 636 H384 L380 604 L376 636 H308 Z" fill="#1b1b1a"/><path d="M316 566 L308 636" stroke="%s" stroke-width="6"/><path d="M444 566 L452 636" stroke="%s" stroke-width="6"/>'
-           # torso (cropped jacket) and arms
-           '<path d="M296 472 Q380 452 464 472 L452 572 H308 Z" fill="%s"/><path d="M380 466 V572" stroke="#8f160f" stroke-width="4"/>%s%s'
-           # hair back, neck, head, hair front
-           '<path d="M330 372 Q330 316 380 316 Q430 316 430 372 L440 470 Q380 488 320 470 Z" fill="%s"/>'
-           '<rect x="364" y="420" width="32" height="56" rx="12" fill="%s"/><ellipse cx="380" cy="384" rx="44" ry="52" fill="%s"/>'
-           '<path d="M334 380 Q336 326 384 330 Q428 332 428 378 Q404 352 372 350 Q346 352 334 380 Z" fill="%s"/>'
-           '<ellipse cx="365" cy="388" rx="3.2" ry="4.2" fill="#2a1612"/><ellipse cx="395" cy="388" rx="3.2" ry="4.2" fill="#2a1612"/>'
-           '<path d="M366 410 Q380 422 394 410" stroke="#7a2c24" stroke-width="3.5" fill="none" stroke-linecap="round"/>'
-           # sign
-           '<g filter="url(#glow)"><rect x="120" y="16" width="520" height="280" rx="16" fill="#1a0f0e" stroke="#ff4a3d" stroke-width="5"/></g>'
-           '<rect x="120" y="16" width="520" height="280" rx="16" fill="#1a0f0e" stroke="#ff7a6e" stroke-width="2"/>'
-           '%s%s</svg>') % (e("%s, %s" % (name.title(), venue)), skin, skin, jacket, jacket, jacket, arm(1), arm(-1), hair, skin, skin, hair, "".join(bulbs), "".join(t))
-    # hands sit over the sign edge: redraw them last
-    hands = '<circle cx="208" cy="298" r="15" fill="%s"/><circle cx="552" cy="298" r="15" fill="%s"/>' % (skin, skin)
-    svg = svg.replace("</svg>", hands + "</svg>")
+           '<filter id="soft" x="-100%%" y="-100%%" width="300%%" height="300%%"><feGaussianBlur stdDeviation="5"/></filter>'
+           '<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5aa8" stop-opacity="0"/><stop offset="1" stop-color="#ff9a6b" stop-opacity=".42"/></linearGradient>'
+           '<radialGradient id="vig" cx="50%%" cy="48%%" r="75%%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>'
+           '%s'
+           '<rect y="380" width="1000" height="162" fill="url(#haze)"/>%s'
+           '<rect y="540" width="1000" height="100" fill="url(#rd)"/><rect y="536" width="1000" height="6" fill="#ff3fa4" opacity=".7" filter="url(#nb)"/>%s%s'
+           '<rect width="1000" height="640" fill="url(#vig)"/>'
+           '<ellipse cx="500" cy="290" rx="520" ry="230" fill="url(#halo)"/>'
+           '<rect x="300" y="450" width="26" height="92" fill="#0e0817"/><rect x="674" y="450" width="26" height="92" fill="#0e0817"/>'
+           '<g filter="url(#glow)"><rect x="130" y="120" width="740" height="330" rx="18" fill="#12060f" stroke="#ff3fa4" stroke-width="6"/></g>'
+           '<rect x="130" y="120" width="740" height="330" rx="18" fill="#12060f" stroke="#ff8ac6" stroke-width="2"/>'
+           '<rect x="146" y="136" width="708" height="298" rx="10" fill="none" stroke="#2fe6ff" stroke-width="2" opacity=".7"/>'
+           '%s%s</svg>') % (e("%s, %s" % (name.title(), venue)), backdrop, bokeh, "".join(road), refl, "".join(bulbs), "".join(t))
     js = ("<script>(function(){var t=document.getElementById('sg-time'),d=new Date(t.getAttribute('data-iso'));if(!isNaN(d))t.textContent=d.toLocaleString([],"
           "{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})})()</script>")
     return '<div class="sign">%s</div>%s' % (svg, js)
+
 
 # ------------------------------------------------------------------ card page
 def card_page(card, hist, demo):
@@ -262,7 +310,7 @@ def card_page(card, hist, demo):
     out = ['<div class="wrap"><div class="nav"><a href="index.html">The Spit Bucket</a><span class="src">Updated <span id="upd"></span></span></div>']
     if demo:
         out.append('<div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers and line moves, built to preview the layout.</div>')
-    out.append(ring_sign(ev))
+    out.append(billboard(ev))
     for seg, bs in segs.items():
         out.append('<h3>%s</h3>' % e(seg))
         for b in bs:
