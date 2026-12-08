@@ -39,6 +39,16 @@ def seg_for(i):
     return "Main card" if i < 5 else ("Prelims" if i < 9 else "Early prelims")
 
 
+def venue_text(ev):
+    v = dig(ev, "venues", 0) or dig(ev, "competitions", 0, "venue") or {}
+    name = v.get("fullName")
+    addr = v.get("address") or {}
+    place = ", ".join(x for x in (addr.get("city"), addr.get("state") or addr.get("country")) if x)
+    if name and place and place.lower() not in name.lower():
+        return "%s, %s" % (name, place)
+    return name or place or None
+
+
 def parse_espn(js):
     now = now_utc()
     best = None
@@ -80,7 +90,7 @@ def parse_espn(js):
     for i, b in enumerate(bouts):
         b["segment"] = seg_for(i)
     return {"event": {"name": ev.get("name") or ev.get("shortName"), "date": iso(d)[:10], "start": iso(d),
-                      "venue": dig(ev, "venues", 0, "fullName") or dig(ev, "competitions", 0, "venue", "fullName"),
+                      "venue": venue_text(ev),
                       "source": "ESPN (unofficial)"}, "bouts": bouts}
 
 

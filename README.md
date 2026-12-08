@@ -17,4 +17,8 @@ style analysis and a live betting-line chart. Python standard library only. No p
 - Scheduled runs every 5 minutes are best-effort; GitHub can delay or skip them.
 - The Odds API free plan (500 credits/month) is throttled to about one call per 90 minutes.
 - Stats cover UFC fights only. Style text is rule-based, not opinion.
-- Preview with fake data: `SB_DEMO=1 python scripts/fetch_card.py && python scripts/make_demo.py && python scripts/build.py`, then open `site/index.html`.
+- Preview with fake data: `SB_DEMO=1 python scripts/fetch_card.py && python scripts/make_demo.py && python scripts/make_site.py`, then open `site/index.html`.
+
+## Photos, phone install
+- Fighter photos: put your own image files in `photos/`, named like `charles-oliveira.jpg`. Fighters without one show a silhouette.
+- Phone install: a button at the bottom of every page. Android/Chrome shows the install prompt; iPhone shows the Safari steps (Share > Add to Home Screen).
