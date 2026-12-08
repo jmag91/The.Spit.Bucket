@@ -22,13 +22,15 @@ jobs:
         with: { python-version: "3.12" }
       - name: Pull latest tracked lines
         run: |
-          git fetch origin data --depth=1 2>/dev/null && for f in history.json card.json; do git show origin/data:$f > data/$f 2>/dev/null || true; done || true
+          if git fetch origin data --depth=1 2>/dev/null; then
+            git show origin/data:history.json > /tmp/history.json 2>/dev/null && cp /tmp/history.json data/history.json || true
+          fi
       - name: Card, fighters, news, build
         run: |
           python scripts/fetch_card.py
           python scripts/fighters.py
           python scripts/news.py
-          python scripts/build.py
+          python scripts/make_site.py
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
   deploy:
