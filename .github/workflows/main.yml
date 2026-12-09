@@ -23,13 +23,16 @@ jobs:
       - name: Pull latest tracked lines
         run: |
           if git fetch origin data --depth=1 2>/dev/null; then
-            git show origin/data:history.json > /tmp/history.json 2>/dev/null && cp /tmp/history.json data/history.json || true
+            for f in history.json books.json events.json; do
+              git show origin/data:$f > /tmp/$f 2>/dev/null && cp /tmp/$f data/$f || true
+            done
           fi
       - name: Card, fighters, news, build
         run: |
           python scripts/fetch_card.py
           python scripts/fighters.py
           python scripts/news.py
+          python scripts/archive.py
           python scripts/make_site.py
       - uses: actions/upload-pages-artifact@v3
         with: { path: site }
