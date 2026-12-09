@@ -1,8 +1,13 @@
 #!/usr/bin/env python3
-"""Build the static site into ./site from data/*.json.   python scripts/build.py"""
+"""Build the static site into ./site from data/*.json.   python scripts/make_site.py
+
+Pages: index.html (cover) > card.html (contents) > bout/<id>.html (one page per fight, with previous/next)
+       picks.html (your saved picks and parlay builder) and archive.html (past cards).
+"""
 import datetime as dt
 import html
 import json
+import math
 import os
 import shutil
 import sys
@@ -10,148 +15,31 @@ import textwrap
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import assets as A  # noqa: E402
 import fighters as F  # noqa: E402
+import flags as FL  # noqa: E402
 from common import DATA, ROOT, load_json, ml_to_prob, parse_iso, slug  # noqa: E402
 
 SITE = ROOT / "site"
 REPO = os.environ.get("GITHUB_REPOSITORY", "")
-LIVE_URL = ("https://raw.githubusercontent.com/%s/data/history.json" % REPO) if REPO else ""
+LIVE_BASE = ("https://raw.githubusercontent.com/%s/data/" % REPO) if REPO else ""
 e = html.escape
-
-CSS = """
-:root{--bg:#141413;--panel:#1d1d1b;--panel2:#242422;--line:#3c3c38;--text:#ecebe6;--mute:#a9a8a0;--red:#ff5a4d;--blue:#6aaeff;
---amber:#f2c75c;--green:#6fdc9a;--redbg:#4a2420;--bluebg:#1f3550;--amberbg:#3d3416;--greenbg:#1d3a2b;--neutralbg:#33332f}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.5 Inter,system-ui,sans-serif}
-a{color:var(--blue)}a:hover{color:#a9d0ff}
-.wrap{max-width:1120px;margin:0 auto;padding:16px 16px 56px;display:flex;flex-direction:column;gap:16px}
-.disp{font-family:'Oswald','Bebas Neue','Arial Narrow',Impact,sans-serif;text-transform:uppercase;letter-spacing:.02em}
-.nav{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px}
-.nav a{display:inline-flex;align-items:center;min-height:44px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
-.tag{display:inline-flex;align-items:center;min-height:22px;padding:2px 8px;border-radius:6px;font-size:11px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;background:var(--neutralbg);color:#d8d7d0}
-.t-red{background:var(--redbg);color:var(--red)}.t-blue{background:var(--bluebg);color:var(--blue)}.t-amber{background:var(--amberbg);color:var(--amber)}.t-green{background:var(--greenbg);color:var(--green)}
-.tags{display:flex;flex-wrap:wrap;gap:6px}
-h2{font-size:22px;margin:0}h3{font-size:15px;margin:0;color:var(--mute);text-transform:uppercase;letter-spacing:.07em}
-.src{font-size:11px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
-@media(max-width:760px){.cols{grid-template-columns:1fr}}
-.side{display:flex;flex-direction:column;gap:14px;min-width:0}
-.row{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px}
-.row:last-child{border:0}.row span:first-child{color:var(--mute)}.row b{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
-.alert{border-radius:10px;padding:12px 14px;font-size:14px;border:1px solid}
-.alert.warn{background:var(--amberbg);border-color:#6b5a22;color:var(--amber)}
-.alert.ok{background:var(--panel2);border-color:var(--line);color:#d8d7d0}
-.form{display:flex;flex-wrap:wrap;gap:6px}.form>div{flex:1 1 120px;min-width:0;background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:13px}
-.res{display:inline-flex;justify-content:center;width:24px;border-radius:6px;font-weight:800;font-size:12px;padding:2px 0}
-.small{font-size:13px;color:var(--mute)}
-.bar{height:8px;border-radius:4px;background:var(--panel2);overflow:hidden;display:flex}
-.news a{display:block;padding:8px 0;border-bottom:1px solid var(--line);text-decoration:none;color:var(--text);font-size:14px}
-.news a:last-child{border:0}.news a:hover{color:var(--blue)}
-.blk{font-family:'Russo One','Arial Black',Impact,sans-serif;font-weight:400;text-transform:uppercase;letter-spacing:.01em}
-.blk .small,.n .small{font-family:Inter,system-ui,sans-serif;text-transform:none;letter-spacing:0}
-/* matchup buttons: glossy raised bubbles, each with its own glow colour (--c = r,g,b ; --cl = lighter r,g,b) */
-.bout{--c:255,59,46;--cl:255,150,140;display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;text-decoration:none;color:var(--text);position:relative;
-padding:20px 24px;border-radius:26px;border:1px solid rgba(var(--cl),.55);
-background:radial-gradient(110% 80% at 28% -10%,rgba(255,255,255,.30) 0,rgba(255,255,255,0) 52%),
-linear-gradient(180deg,rgba(var(--c),.62) 0,rgba(var(--c),.26) 50%,rgba(var(--c),.10) 100%),#150c0b;
-box-shadow:inset 0 2px 2px rgba(255,255,255,.6),inset 0 -14px 22px rgba(0,0,0,.5),inset 0 0 0 1px rgba(255,255,255,.08),
-0 9px 0 rgba(var(--c),.38),0 0 20px rgba(var(--c),.6),0 0 54px rgba(var(--c),.3),0 18px 24px rgba(0,0,0,.65);
-transition:transform .14s ease,box-shadow .14s ease;animation:neon 3.2s ease-in-out infinite}
-.bout::before{content:"";position:absolute;left:5%;right:5%;top:5px;height:30%;border-radius:22px 22px 60% 60%/22px 22px 36% 36%;
-background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));pointer-events:none}
-.bout>*{position:relative}
-.bout:hover{transform:translateY(-4px);color:var(--text);box-shadow:inset 0 2px 2px rgba(255,255,255,.7),inset 0 -14px 22px rgba(0,0,0,.45),inset 0 0 0 1px rgba(255,255,255,.12),
-0 13px 0 rgba(var(--c),.38),0 0 30px rgba(var(--c),.85),0 0 74px rgba(var(--c),.45),0 24px 28px rgba(0,0,0,.65)}
-.bout:active{transform:translateY(8px);box-shadow:inset 0 2px 2px rgba(255,255,255,.5),inset 0 -8px 14px rgba(0,0,0,.5),0 1px 0 rgba(var(--c),.38),0 0 18px rgba(var(--c),.7),0 4px 8px rgba(0,0,0,.6)}
-.bout:focus-visible{outline:3px solid #fff;outline-offset:5px}
-.bout .go{flex:0 0 100%;text-align:center;font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:rgb(var(--cl));font-weight:700;text-shadow:0 1px 2px rgba(0,0,0,.6)}
-@keyframes neon{0%,100%{filter:brightness(1)}50%{filter:brightness(1.1)}}
-@media(prefers-reduced-motion:reduce){.bout{animation:none;transition:none}.bulb{animation:none!important}}
-.hdr{display:flex;align-items:center;gap:14px}.avatar{flex:0 0 auto;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--line);background:var(--panel2)}
-.avatar.red{border-color:var(--red)}.avatar.blue{border-color:var(--blue)}
-.evhead{background:#000;border-radius:16px;border-bottom:3px solid var(--red);padding:28px 16px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
-.evk{font-size:clamp(9px,2.2vw,22px);letter-spacing:.4em;text-transform:uppercase;color:#ff9a90;font-weight:700}
-.evname{margin:0;font-size:clamp(22px,5.6vw,56px);line-height:1.1;color:#fff}
-.evvenue{font-size:clamp(12px,3.1vw,31px);line-height:1.2;color:#ffd7d2}
-.evtime{font-size:clamp(15px,4vw,40px);line-height:1.15;color:#ffd24a;margin-top:6px}
-.bulb{animation:bulb 1.4s steps(1) infinite}
-@keyframes bulb{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
-.install{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:12px 0 4px}
-.install button{font:600 15px Inter,system-ui,sans-serif;color:var(--text);background:var(--panel2);border:1px solid #66665e;border-radius:10px;min-height:48px;padding:0 22px;cursor:pointer}
-.install button:hover{border-color:var(--red)}
-dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:12px;max-width:min(440px,92vw);padding:20px}
-dialog::backdrop{background:rgba(0,0,0,.65)}dialog button{font:600 15px Inter,sans-serif;min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--text);cursor:pointer}
-
-.bout .n{flex:1 1 200px;min-width:0;font-size:19px;line-height:1.2;text-shadow:0 2px 3px rgba(0,0,0,.55)}
-.mid{flex:0 1 200px;text-align:center;font-size:13px;color:var(--mute)}
-.bout .mid,.bout .n .small{color:#f3e6e4;text-shadow:0 1px 2px rgba(0,0,0,.7)}
-@media(max-width:600px){.bout .n,.bout .n[style]{flex:1 1 100%!important;text-align:left!important}.mid{flex:1 1 100%;order:3}.bout .n:last-of-type{order:2}.bout .go{order:4}.bout{gap:8px}}
-.chartbox{position:relative;width:100%}
-svg text{font-family:Inter,system-ui,sans-serif}
-.legend{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:13px}
-.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
-/* cover */
-.cover{min-height:100vh;display:flex;align-items:center;justify-content:center;text-align:center;padding:24px;position:relative;overflow:hidden;
-background:radial-gradient(ellipse at 50% 38%,#2a1412 0,#141413 62%)}
-.cover svg.oct{position:absolute;inset:0;margin:auto;width:min(120vmin,1100px);height:auto;opacity:.16}
-.cover .in{position:relative;display:flex;flex-direction:column;align-items:center;gap:28px}
-.kick{font-size:13px;letter-spacing:.42em;color:var(--mute);text-transform:uppercase}
-.title{font-family:'Anton','Oswald',Impact,'Arial Narrow',sans-serif;text-transform:uppercase;line-height:.92;margin:0;font-weight:400;
-font-size:clamp(56px,15vw,168px);letter-spacing:.01em;transform:skewX(-8deg);color:#f6f5f0;
-text-shadow:0 3px 0 #b1241b,0 6px 0 #6e1510,0 12px 30px rgba(255,60,45,.35)}
-.title span{display:block}.title .r{color:var(--red)}
-.rule{width:min(520px,70vw);height:4px;background:linear-gradient(90deg,transparent,var(--red),transparent)}
-.enter{font-family:'Oswald',Impact,sans-serif;text-transform:uppercase;letter-spacing:.14em;font-size:20px;font-weight:600;color:#fff;
-background:#d9241a;border:2px solid #ff6a5e;border-radius:6px;padding:16px 40px;min-height:56px;text-decoration:none;display:inline-flex;align-items:center;
-box-shadow:0 0 12px #ff3b2e,0 0 32px rgba(255,59,46,.65),0 0 70px rgba(255,59,46,.35),inset 0 0 14px rgba(255,150,140,.35);
-animation:glow 2.4s ease-in-out infinite;transition:transform .15s}
-.enter:hover{color:#fff;transform:scale(1.04)}.enter:focus-visible{outline:3px solid #fff;outline-offset:4px}
-@keyframes glow{0%,100%{box-shadow:0 0 12px #ff3b2e,0 0 32px rgba(255,59,46,.65),0 0 70px rgba(255,59,46,.35),inset 0 0 14px rgba(255,150,140,.35)}
-50%{box-shadow:0 0 18px #ff5a4d,0 0 46px rgba(255,59,46,.85),0 0 100px rgba(255,59,46,.5),inset 0 0 18px rgba(255,170,160,.5)}}
-@media(prefers-reduced-motion:reduce){.enter{animation:none}}
-.fine{font-size:12px;color:var(--mute);max-width:46ch}
-"""
-
-FONTS = '<link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700&family=Oswald:wght@500;600;700&family=Russo+One&display=swap" rel="stylesheet">'
-
-
-INSTALL_JS = r"""
-(function(){
-var btn=document.getElementById('install-btn'),box=document.getElementById('install'),dlg=document.getElementById('install-dlg'),msg=document.getElementById('install-msg'),dp=null;
-if(window.matchMedia('(display-mode: standalone)').matches||navigator.standalone){box.hidden=true;return}
-var ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
-window.addEventListener('beforeinstallprompt',function(ev){ev.preventDefault();dp=ev});
-window.addEventListener('appinstalled',function(){box.hidden=true});
-btn.addEventListener('click',function(){
- if(dp){dp.prompt();dp.userChoice.then(function(){dp=null});return}
- msg.innerHTML=ios?'<ol style="margin:0;padding-left:20px"><li>Open this page in <b>Safari</b>.</li><li>Tap the <b>Share</b> button (square with an arrow).</li><li>Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.</li></ol>'
-  :'<ol style="margin:0;padding-left:20px"><li>Open your browser menu (the <b>&#8942;</b> or <b>&#8943;</b> button).</li><li>Tap <b>Install app</b> or <b>Add to Home screen</b>.</li><li>Confirm.</li></ol><p class="small" style="margin:10px 0 0">If you do not see it, open this page in Chrome (Android) or Safari (iPhone).</p>';
- if(dlg.showModal)dlg.showModal();else alert('Use your browser menu: Add to Home screen.')});
-if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0){navigator.serviceWorker.register(ROOT+'sw.js').catch(function(){})}
-})();
-"""
-
-
-def install_block(root):
-    return ('<div class="wrap" style="padding-top:0"><div class="install" id="install"><button id="install-btn" type="button">Add The Spit Bucket to your phone</button>'
-            '<span class="small">Opens like an app from your home screen.</span></div></div>'
-            '<dialog id="install-dlg"><h2 class="disp" style="margin-bottom:10px">Add to your home screen</h2><div id="install-msg"></div>'
-            '<form method="dialog" style="margin-top:16px"><button>Got it</button></form></dialog>'
-            '<script>var ROOT=%s;%s</script>' % (json.dumps(root), INSTALL_JS))
-
-
-def page(title, body, root="", extra_head="", css_extra=""):
-    head = ('<link rel="manifest" href="%smanifest.webmanifest"><meta name="theme-color" content="#141413">'
-            '<link rel="apple-touch-icon" href="%sapple-touch-icon.png"><link rel="icon" type="image/png" href="%sicon-192.png">'
-            '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
-            '<meta name="apple-mobile-web-app-title" content="Spit Bucket"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' % (root, root, root))
-    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
-            '<title>%s</title>%s%s<style>%s%s</style>%s</head><body>%s%s</body></html>' % (
-                e(title), head, FONTS, CSS, css_extra, extra_head, body, install_block(root)))
-
-
+PHOTO_EXT = ("jpg", "jpeg", "png", "webp")
 GLOWS = [(255, 59, 46), (40, 150, 255), (40, 220, 120), (176, 96, 255), (255, 190, 40),
          (30, 220, 230), (255, 70, 170), (255, 122, 30), (170, 230, 40), (110, 120, 255)]
+
+
+# ------------------------------------------------------------------ small helpers
+def jdump(o):
+    return json.dumps(o).replace("</", "<\\/")
+
+
+def fmt_ml(v):
+    return "n/a" if v is None else ("+%d" % v if v > 0 else "%d" % v)
+
+
+def pc(x, d=0):
+    return "n/a" if x is None else ("%." + str(d) + "f%%") % (x * 100)
 
 
 def glow_vars(i):
@@ -160,22 +48,45 @@ def glow_vars(i):
     return "--c:%d,%d,%d;--cl:%d,%d,%d" % ((r, g, b) + lt)
 
 
-def pc(x):
-    return F.pc(x)
-
-
-def fmt_ml(v):
-    return "n/a" if v is None else ("+%d" % v if v > 0 else "%d" % v)
-
-
 def when_label(iso_s):
     return '<time datetime="%s" data-local>%s</time>' % (e(iso_s or ""), e((iso_s or "")[:16].replace("T", " ") + " UTC"))
 
 
+TZ_JS = ("document.querySelectorAll('time[data-local]').forEach(function(t){var d=new Date(t.getAttribute('datetime'));"
+         "if(!isNaN(d))t.textContent=d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})});")
+
+
+def install_block(root):
+    return ('<div class="wrap" style="padding-top:0"><div class="install" id="install"><button class="btn" id="install-btn" type="button">Add The Spit Bucket to your phone</button>'
+            '<span class="small">Opens like an app from your home screen.</span></div>'
+            '<p class="foot">Fan-made stats and line tracking from free public sources, with no affiliation to any promotion or sportsbook. Lines can be delayed or wrong. '
+            'Nothing here is betting advice or a prediction. Only bet what you can afford to lose; if gambling stops being fun, call 1-800-GAMBLER (US).</p></div>'
+            '<dialog id="install-dlg"><h2 class="disp" style="margin-bottom:10px">Add to your home screen</h2><div id="install-msg"></div>'
+            '<form method="dialog" style="margin-top:16px"><button class="btn">Got it</button></form></dialog>'
+            '<script>var ROOT=%s;%s%s</script>' % (json.dumps(root), A.COMMON_JS, A.INSTALL_JS))
+
+
+def topnav(root, active):
+    def a(href, label, key):
+        return '<a href="%s%s"%s>%s</a>' % (root, href, ' class="on"' if active == key else "", label)
+    return ('<nav class="topnav">%s%s%s%s</nav>' % (
+        a("index.html", "The Spit Bucket", "home"), a("card.html", "Contents", "card"), a("picks.html", "My picks", "picks"), a("archive.html", "Past cards", "archive")))
+
+
+def page(title, body, root="", active="", nav=True, scripts=""):
+    head = ('<link rel="manifest" href="%smanifest.webmanifest"><meta name="theme-color" content="#141413">'
+            '<link rel="apple-touch-icon" href="%sapple-touch-icon.png"><link rel="icon" type="image/png" href="%sicon-192.png">'
+            '<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes">'
+            '<meta name="apple-mobile-web-app-title" content="Spit Bucket"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">' % (root, root, root))
+    inner = ('<div class="wrap page">%s%s</div>' % (topnav(root, active) if nav else "", body)) if nav else body
+    return ('<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
+            '<title>%s</title>%s%s<style>%s</style></head><body>%s%s%s</body></html>' % (
+                e(title), head, A.FONTS, A.CSS, inner, install_block(root), scripts))
+
+
 # ------------------------------------------------------------------ cover
 def cover(card):
-    pts = " ".join("%.1f,%.1f" % (500 + 480 * __import__("math").cos(__import__("math").radians(22.5 + 45 * i)),
-                                 500 + 480 * __import__("math").sin(__import__("math").radians(22.5 + 45 * i))) for i in range(8))
+    pts = " ".join("%.1f,%.1f" % (500 + 480 * math.cos(math.radians(22.5 + 45 * i)), 500 + 480 * math.sin(math.radians(22.5 + 45 * i))) for i in range(8))
     oct_svg = ('<svg class="oct" viewBox="0 0 1000 1000" aria-hidden="true"><polygon points="%s" fill="none" stroke="#ff5a4d" stroke-width="6"/>'
                '<polygon points="%s" fill="none" stroke="#ff5a4d" stroke-width="2" transform="translate(500 500) scale(.82) translate(-500 -500)"/></svg>' % (pts, pts))
     ev = card["event"] if card else None
@@ -185,57 +96,56 @@ def cover(card):
             '<div class="kick" style="letter-spacing:.2em">%s</div>'
             '<a class="enter" href="card.html">Enter the Octagon</a>'
             '<p class="fine">Fan-made stats and line tracking. Not affiliated with or endorsed by any promotion. Not betting advice.</p></div></main>' % (oct_svg, sub))
-    return page("The Spit Bucket", body)
+    return page("The Spit Bucket", body, nav=False)
 
 
-
-# ------------------------------------------------------------------ event header (plain black, blocky type)
-def billboard(ev):
-    """Card name, venue and local start time on a plain black background in blocky type.
-    The time is filled in by the browser so it shows in the viewer's own time zone."""
+def event_header(ev):
     venue = ev.get("venue") or "Location to be announced"
-    html_ = ('<header class="evhead"><div class="evk">Up next</div><h1 class="evname blk">%s</h1><div class="evvenue blk">%s</div>'
-             '<div class="evtime blk" id="sg-time" data-iso="%s">%s</div></header>' % (
-                 e((ev.get("name") or "Fight night").upper()), e(venue), e(ev["start"]), e(ev["start"][:16].replace("T", " ") + " UTC")))
-    js = ("<script>(function(){var t=document.getElementById('sg-time'),d=new Date(t.getAttribute('data-iso'));if(!isNaN(d))t.textContent=d.toLocaleString([],"
-          "{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})})()</script>")
-    return html_ + js
+    return ('<header class="evhead"><div class="evk">Up next</div><h1 class="evname blk">%s</h1><div class="evvenue blk">%s</div>'
+            '<div class="evtime blk" id="sg-time" data-iso="%s">%s</div></header>' % (
+                e((ev.get("name") or "Fight night").upper()), e(venue), e(ev["start"]), e(ev["start"][:16].replace("T", " ") + " UTC")))
 
 
-# ------------------------------------------------------------------ card page
-def card_page(card, hist, demo):
+EVENT_JS = ("(function(){var t=document.getElementById('sg-time'),d=new Date(t.getAttribute('data-iso'));if(!isNaN(d))t.textContent=d.toLocaleString([],"
+            "{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})})();")
+
+
+# ------------------------------------------------------------------ contents page
+def card_page(card, hist, demo, order):
     ev = card["event"]
+    out = []
+    if demo:
+        out.append('<div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers and line moves, built to preview the layout.</div>')
+    out.append(event_header(ev))
+    out.append('<div class="banner" id="since" hidden></div>')
+    if order:
+        out.append('<div class="btnrow"><a class="btn red" href="bout/%s.html">Start with the main event &rsaquo;</a><a class="btn" href="picks.html">My picks</a><a class="btn" href="archive.html">Past cards</a></div>' % e(order[0]["id"]))
     segs = {}
     for b in card["bouts"]:
         segs.setdefault(b["segment"] or "Card", []).append(b)
-    out = ['<div class="wrap"><div class="nav"><a href="index.html">The Spit Bucket</a><span class="src">Updated <span id="upd"></span></span></div>']
-    if demo:
-        out.append('<div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers and line moves, built to preview the layout.</div>')
-    out.append(billboard(ev))
     for seg, bs in segs.items():
-        out.append('<h3>%s</h3>' % e(seg))
+        out.append('<div class="sec"><div class="sech"><h2>%s</h2><span class="small">%d fight%s</span></div><div class="stack" style="gap:26px;padding-bottom:12px">' % (e(seg), len(bs), "" if len(bs) == 1 else "s"))
         for b in bs:
             h = hist.get("bouts", {}).get(b["id"], {}).get("points", [])
             last = h[-1] if h else None
             line = ("%s / %s" % (fmt_ml(last[1]), fmt_ml(last[2]))) if last else "Line not tracked yet"
-            out.append('<a class="panel bout" style="%s" href="bout/%s.html"><div class="n blk">%s<div class="small" style="font-weight:400">%s</div></div>'
-                       '<div class="mid">%s &middot; %d rds<div style="font-size:16px;color:var(--text);font-weight:700;margin-top:2px">%s</div><div>%d line changes</div></div>'
-                       '<div class="n blk" style="text-align:right">%s<div class="small" style="font-weight:400">%s</div></div><div class="go">Open matchup &#8250;</div></a>' % (
-                           glow_vars(b["order"] - 1), e(b["id"]), e(b["red"]["name"]), e(b["red"].get("record") or ""), e(b["weight_class"] or "Weight n/a"), b["rounds"], e(line),
-                           max(len(h) - 1, 0), e(b["blue"]["name"]), e(b["blue"].get("record") or "")))
-    out.append('</div>')
-    js = ("<script>document.querySelectorAll('time[data-local]').forEach(function(t){var d=new Date(t.getAttribute('datetime'));"
-          "if(!isNaN(d))t.textContent=d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})});"
-          "document.getElementById('upd').textContent=new Date(%s).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})</script>" % json.dumps(hist.get("updated") or dt.datetime.now(dt.timezone.utc).isoformat()))
-    return page("Fight card · The Spit Bucket", "".join(out) + js)
+            avail = any(o["id"] == b["id"] for o in order)
+            href = 'bout/%s.html' % e(b["id"]) if avail else "#"
+            out.append(
+                '<a class="panel bout" style="%s" href="%s"><div class="n blk">%s<div class="small" style="font-weight:400">%s</div></div>'
+                '<div class="mid">%s &middot; %d rds<div style="font-size:16px;color:#fff;font-weight:700;margin-top:2px" id="ln-%s">%s</div><div id="ch-%s">%d line changes</div></div>'
+                '<div class="n blk" style="text-align:right">%s<div class="small" style="font-weight:400">%s</div></div><div class="go">Open matchup &#8250;</div></a>' % (
+                    glow_vars(b["order"] - 1), href, e(b["red"]["name"]), e(b["red"].get("record") or ""), e(wc_disp(b, FEM.get(b["id"], False))), b["rounds"],
+                    e(b["id"]), e(line), e(b["id"]), max(len(h) - 1, 0), e(b["blue"]["name"]), e(b["blue"].get("record") or "")))
+        out.append('</div></div>')
+    cdata = {"bouts": [{"id": b["id"], "red": b["red"]["name"], "blue": b["blue"]["name"]} for b in card["bouts"]], "live": LIVE_BASE,
+             "hist": {k: {"points": v.get("points", [])} for k, v in hist.get("bouts", {}).items()}}
+    scripts = '<script id="cdata" type="application/json">%s</script><script>%s%s%s</script>' % (jdump(cdata), TZ_JS, EVENT_JS, "var ROOT='';" + A.COMMON_JS + A.CONTENTS_JS)
+    return page("Contents · The Spit Bucket", "".join(out), active="card", scripts=scripts)
 
 
-# ------------------------------------------------------------------ bout page
-PHOTO_EXT = ("jpg", "jpeg", "png", "webp")
-
-
+# ------------------------------------------------------------------ fighter panels
 def photo_for(name):
-    """Only photos you add yourself to the repo's photos/ folder (file name = fighter name, e.g. charles-oliveira.jpg)."""
     for ext in PHOTO_EXT:
         if (ROOT / "photos" / ("%s.%s" % (slug(name), ext))).exists():
             return "%s.%s" % (slug(name), ext)
@@ -253,40 +163,69 @@ def avatar(name, corner):
             '<text x="42" y="76" text-anchor="middle" font-size="13" font-weight="700" fill="%s">%s</text></svg>' % (corner, e(name), col, e(ini)))
 
 
+def rows_html(rows):
+    return "".join('<div class="row"><span>%s</span><b>%s</b></div>' % (e(a), e(str(b if b is not None else "n/a"))) for a, b in rows)
+
+
 def side_html(p, corner, bout, news, note):
     col = "red" if corner == "red" else "blue"
     nm = p["name"]
     out = ['<section class="side">']
     rec = p.get("record")
     recs = ("%d-%d-%d UFC" % (rec["w"], rec["l"], rec["d"])) if rec else "No UFC fights on file"
-    out.append('<div class="panel"><div class="hdr">%s<div style="min-width:0"><div class="tags"><span class="tag t-%s">%s corner</span></div><div class="blk" style="font-size:25px;line-height:1.15;margin-top:6px">%s</div>'
-               '<div class="small">%s%s</div></div></div></div>' % (avatar(nm, corner), col, corner.title(), e(nm), e(recs), (" &middot; listed " + e(bout[corner].get("record") or "")) if bout[corner].get("record") else ""))
+    out.append('<div class="panel"><div class="hdr">%s<div style="min-width:0"><div class="tags"><span class="tag t-%s">%s corner</span></div>'
+               '<div class="blk" style="font-size:25px;line-height:1.15;margin-top:6px">%s</div><div class="small">%s%s</div></div></div></div>' % (
+                   avatar(nm, corner), col, corner.title(), e(nm), e(recs), (" &middot; listed " + e(bout[corner].get("record") or "")) if bout[corner].get("record") else ""))
     out.append('<div class="alert %s"><b>Weight class.</b> %s</div>' % (note["level"], e(note["text"])))
     t = p["tape"]
-    rows = [("Age", t.get("age")), ("Height", t.get("height")), ("Reach", ('%s"' % t["reach"]) if t.get("reach") else None), ("Stance", t.get("stance"))]
-    out.append('<div class="panel"><h3>Tale of the tape</h3>%s</div>' % "".join('<div class="row"><span>%s</span><b>%s</b></div>' % (e(a), e(str(b if b is not None else "n/a"))) for a, b in rows))
+    out.append('<div class="panel"><h3>Tale of the tape</h3>%s</div>' % rows_html([("Age", t.get("age")), ("Height", t.get("height")), ("Reach", ('%s"' % t["reach"]) if t.get("reach") else None), ("Stance", t.get("stance"))]))
     if not p["found"]:
-        out.append('<div class="panel"><h3>Fight history</h3><p class="small">No UFC fights found for this name in the stats source. Either a UFC debut, or the name is spelled differently there. Style analysis is skipped rather than guessed.</p></div>')
+        out.append('<div class="panel"><h3>Fight history</h3><p class="small">No UFC fights found for this name in the stats source: a UFC debut, or a name spelled differently there. Style analysis is skipped rather than guessed.</p></div>')
     else:
-        r = p.get("rates")
+        r, rr = p.get("rates"), p.get("rates_recent")
         if r:
             srows = [("Sig. strikes landed / min", F.f1(r["slpm"])), ("Striking accuracy", pc(r["acc"])), ("Sig. strikes absorbed / min", F.f1(r["sapm"])),
                      ("Striking defense", pc(r["def"])), ("Takedowns / 15 min", F.f1(r["td15"])), ("Takedown accuracy", pc(r["tdacc"])),
                      ("Takedown defense", pc(r["tddef"])), ("Submission attempts / 15", F.f1(r["sub15"])), ("Control time share", pc(r["ctrl"])),
                      ("Knockdowns / fight", F.f1(r["kd_pf"], 2))]
-            out.append('<div class="panel"><h3>Stats</h3>%s<div class="small" style="margin-top:8px">Computed from %d UFC fights with round data. Source: UFCStats mirror.</div></div>' % (
-                "".join('<div class="row"><span>%s</span><b>%s</b></div>' % (e(a), e(b)) for a, b in srows), p["stat_fights"]))
+            out.append('<div class="panel"><h3>Career stats</h3>%s<div class="small" style="margin-top:8px">From %d UFC fights with round data. Source: UFCStats mirror.</div></div>' % (rows_html(srows), p["stat_fights"]))
+        if r and rr:
+            def arrow(a, b, higher_good=True, fmt=lambda x: F.f1(x)):
+                if a is None or b is None:
+                    return "n/a"
+                d = b - a
+                better = (d > 0) == higher_good
+                mark = "&#9650;" if d > 0 else "&#9660;" if d < 0 else "&#8211;"
+                color = "var(--mute)" if abs(d) < 1e-9 else ("var(--green)" if better else "var(--amber)")
+                return '%s <span class="small">&rarr;</span> %s <span style="color:%s">%s</span>' % (fmt(a), fmt(b), color, mark)
+            lines = [("Strikes landed / min", arrow(r["slpm"], rr["slpm"])), ("Striking accuracy", arrow(r["acc"], rr["acc"], True, pc)),
+                     ("Striking defense", arrow(r["def"], rr["def"], True, pc)), ("Takedowns / 15", arrow(r["td15"], rr["td15"])), ("Control share", arrow(r["ctrl"], rr["ctrl"], True, pc))]
+            out.append('<div class="panel"><h3>Last %d fights vs career</h3>%s<div class="small" style="margin-top:8px">Career figure &rarr; recent figure. Green means trending up, amber means trending down.</div></div>' % (
+                p["recent_n"], "".join('<div class="row"><span>%s</span><b>%s</b></div>' % (e(a), b) for a, b in lines)))
+        sig = []
+        s = p.get("sos")
+        if s:
+            sig.append(("Schedule strength", "%s (opponents won %s)" % (s["label"], pc(s["avg_opp_win"]))))
+            sig.append(("Wins over winning-record opponents", s["quality_wins"]))
+        d = p.get("durability") or {}
+        sig.append(("Knocked out in the UFC", "%d time%s" % (d.get("ko_losses", 0), "" if d.get("ko_losses", 0) == 1 else "s")))
+        if d.get("last_ko_loss"):
+            sig.append(("Most recent KO loss", d["last_ko_loss"]))
+        if d.get("kd_abs_pf") is not None:
+            sig.append(("Knockdowns absorbed / fight", F.f1(d["kd_abs_pf"], 2)))
+        c = p.get("cardio")
+        sig.append(("Output in rounds 3+ vs round 1", ("%s (%d%%, %d fights)" % (c["label"], round(c["ratio"] * 100), c["fights"])) if c else "Not enough 3-round fights"))
+        out.append('<div class="panel"><h3>Durability, cardio, schedule</h3>%s<div class="small" style="margin-top:8px">Schedule strength uses opponents\' overall UFC records (less the bout against this fighter), so it is a rough guide.</div></div>' % rows_html(sig))
         fin = p["finish"]
         w, l = rec["w"], rec["l"]
 
         def seg_bar(vals):
-            tot = sum(v for v, _ in vals) or 1
-            return '<div class="bar">%s</div>' % "".join('<div title="%s" style="flex:%d;background:%s"></div>' % (e(n_), v, c) for (v, n_), c in zip(vals, ("#ff5a4d", "#b9a2ff", "#6aaeff")) if v)
-        out.append('<div class="panel"><h3>How he finishes</h3><div class="small" style="margin:6px 0">Wins (%d)</div>%s'
+            return '<div class="bar">%s</div>' % "".join('<div title="%s" style="flex:%d;background:%s"></div>' % (e(n_), v, c_) for (v, n_), c_ in zip(vals, ("#ff5a4d", "#b9a2ff", "#6aaeff")) if v)
+        out.append('<div class="panel"><h3>How %s finishes</h3><div class="small" style="margin:6px 0">Wins (%d)</div>%s'
                    '<div class="small" style="margin:6px 0">KO/TKO %d &middot; Submission %d &middot; Decision %d%s</div>'
                    '<div class="small" style="margin:10px 0 6px">Losses (%d): KO/TKO %d &middot; Submission %d &middot; Decision %d</div>'
                    '<div class="row"><span>UFC fights that went the distance</span><b>%s</b></div>%s</div>' % (
-                       w, seg_bar([(fin["wins_ko"], "KO/TKO"), (fin["wins_sub"], "Submission"), (fin["wins_dec"], "Decision")]),
+                       F.pron(p.get("female"))["he"], w, seg_bar([(fin["wins_ko"], "KO/TKO"), (fin["wins_sub"], "Submission"), (fin["wins_dec"], "Decision")]),
                        fin["wins_ko"], fin["wins_sub"], fin["wins_dec"], (" &middot; Other %d" % fin["wins_other"]) if fin["wins_other"] else "",
                        l, fin["loss_ko"], fin["loss_sub"], fin["loss_dec"], pc(fin["dec_rate"]),
                        ('<div class="row"><span>Average finishing round</span><b>%s</b></div>' % F.f1(fin["avg_finish_round"])) if fin["avg_finish_round"] else ""))
@@ -301,113 +240,281 @@ def side_html(p, corner, bout, news, note):
                 cls, e(f["res"]), e(f["opp"]), e(f["method"].replace("Decision - ", "Dec ")), e((f["date"] or "")[:7])))
         out.append('<div class="panel"><h3>Last %d fights</h3><div class="form" style="margin-top:8px">%s</div></div>' % (len(p["form"]), "".join(fm)))
     items = "".join('<a href="%s" target="_blank" rel="noopener noreferrer">%s<div class="small">%s &middot; %s</div></a>' % (e(n["url"]), e(n["title"]), e(n["source"]), e(n["date"])) for n in news)
-    out.append('<div class="panel"><h3>In the news, past 7 days</h3><div class="news" style="margin-top:6px">%s</div><div class="src" style="margin-top:8px">Headlines via Google News RSS</div></div>' % (
+    out.append('<div class="panel"><h3>In the news, past 7 days</h3><div class="news" style="margin-top:6px">%s</div><div class="small" style="margin-top:8px">Headlines via Google News RSS</div></div>' % (
         items or '<p class="small" style="margin:6px 0 0">No headlines found in the past 7 days, or the news source did not respond this run.</p>'))
     out.append('</section>')
     return "".join(out)
 
 
-CHART_JS = r"""
-(function(){
-var box=document.getElementById('chart'),meta=JSON.parse(document.getElementById('chartmeta').textContent);
-var data=JSON.parse(document.getElementById('chartdata').textContent);
-var RED='#ff5a4d',BLUE='#6aaeff',GRID='#3c3c38',MUTE='#a9a8a0';
-function prob(ml){return ml>0?100/(ml+100):-ml/(-ml+100)}
-function fm(v){return v>0?'+'+v:''+v}
-function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function render(){
- var pts=(data.points||[]).map(function(p){return{t:Date.parse(p[0]),r:p[1],b:p[2],s:p[3]}}).filter(function(p){return !isNaN(p.t)});
- var W=Math.max(320,box.clientWidth),H=W<560?300:360,m={l:48,r:16,t:14,b:44},iw=W-m.l-m.r,ih=H-m.t-m.b;
- var start=Date.parse(meta.start),t1=start,t0=start-7*864e5,now=Date.now();
- if(pts.length&&pts[0].t<t0)t0=pts[0].t;
- var dom1=Math.min(t1,Math.max(now,pts.length?pts[pts.length-1].t:now)+2*36e5);
- if(!pts.length){box.innerHTML='<div class="small" style="padding:28px 0;text-align:center">No line recorded yet. Tracking runs every 5 minutes in the 7 days before the fight, and only if a free line source has this bout.</div>';return}
- var all=[];pts.forEach(function(p){all.push(prob(p.r),prob(p.b))});
- var lo=Math.min.apply(null,all),hi=Math.max.apply(null,all),pad=Math.max(.03,(hi-lo)*.2);lo=Math.max(.02,lo-pad);hi=Math.min(.98,hi+pad);
- function X(t){return m.l+(t-t0)/(dom1-t0)*iw}function Y(p){return m.t+(1-(p-lo)/(hi-lo))*ih}
- var s='<svg viewBox="0 0 '+W+' '+H+'" width="100%" role="img" aria-label="Line movement chart, '+esc(meta.red)+' and '+esc(meta.blue)+'">';
- // y gridlines at nice American-odds values
- var cand=[-1000,-600,-400,-300,-250,-200,-175,-150,-130,-115,100,115,130,150,175,200,250,300,400,600,1000],shown=0;
- cand.forEach(function(v){var p=prob(v);if(p>lo&&p<hi){shown++;var y=Y(p);s+='<line x1="'+m.l+'" x2="'+(W-m.r)+'" y1="'+y+'" y2="'+y+'" stroke="'+GRID+'" stroke-width="1"/><text x="'+(m.l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+MUTE+'">'+fm(v)+'</text>'}});
- if(shown<2){[lo,hi].forEach(function(p){var v=p>=.5?Math.round(-100*p/(1-p)):Math.round(100*(1-p)/p),y=Y(p);s+='<text x="'+(m.l-6)+'" y="'+(y+4)+'" text-anchor="end" font-size="11" fill="'+MUTE+'">'+fm(v)+'</text>'})}
- // x ticks: each day
- var d0=new Date(t0);d0.setHours(24,0,0,0);
- for(var t=d0.getTime();t<=dom1;t+=864e5){var x=X(t);s+='<line x1="'+x+'" x2="'+x+'" y1="'+m.t+'" y2="'+(m.t+ih)+'" stroke="'+GRID+'" stroke-width="1" stroke-dasharray="2 4"/><text x="'+x+'" y="'+(H-22)+'" text-anchor="middle" font-size="11" fill="'+MUTE+'">'+new Date(t).toLocaleDateString([], {weekday:'short',day:'numeric'})+'</text>'}
- s+='<text x="'+(m.l+iw)+'" y="'+(H-6)+'" text-anchor="end" font-size="11" fill="'+MUTE+'">Fight starts '+esc(new Date(start).toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'}))+'</text>';
- if(now>t0&&now<dom1)s+='<line x1="'+X(now)+'" x2="'+X(now)+'" y1="'+m.t+'" y2="'+(m.t+ih)+'" stroke="'+MUTE+'" stroke-width="1"/><text x="'+(X(now)-4)+'" y="'+(m.t+11)+'" text-anchor="end" font-size="11" fill="'+MUTE+'">now</text>';
- // step-after solid lines, extended to the latest check so the line keeps moving forward
- var tend=Math.min(Math.max(now,pts[pts.length-1].t),dom1);
- function path(k){var d='M'+X(pts[0].t)+' '+Y(prob(pts[0][k]));for(var i=1;i<pts.length;i++){d+=' H'+X(pts[i].t)+' V'+Y(prob(pts[i][k]))}return d+' H'+X(tend)}
- s+='<path d="'+path('r')+'" fill="none" stroke="'+RED+'" stroke-width="2.5" stroke-linejoin="round"/><path d="'+path('b')+'" fill="none" stroke="'+BLUE+'" stroke-width="2.5" stroke-linejoin="round"/>';
- // a dot at every recorded change (the first dot is the opening line)
- pts.forEach(function(p,i){['r','b'].forEach(function(k){var c=k==='r'?RED:BLUE,nm=k==='r'?meta.red:meta.blue;
-   var tip=nm+' '+fm(p[k])+' · '+new Date(p.t).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})+(i?'':' (first reading)')+' · '+p.s;
-   s+='<circle cx="'+X(p.t)+'" cy="'+Y(prob(p[k]))+'" r="4.5" fill="#141413" stroke="'+c+'" stroke-width="2.5"><title>'+esc(tip)+'</title></circle>'})});
- s+='</svg>';box.innerHTML=s;
- var l=pts[pts.length-1],f=pts[0];
- document.getElementById('cur').innerHTML='<b>'+esc(meta.red)+' '+fm(l.r)+'</b> &nbsp;/&nbsp; <b>'+esc(meta.blue)+' '+fm(l.b)+'</b>';
- document.getElementById('open').textContent='Opened '+fm(f.r)+' / '+fm(f.b)+' · '+(pts.length-1)+' change'+(pts.length===2?'':'s')+' · source: '+l.s;
-}
-function stamp(u){document.getElementById('chk').textContent=u?'Tracker last ran '+new Date(u).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):''}
-function pull(){
- if(!meta.live)return;
- fetch(meta.live+'?t='+Date.now(),{cache:'no-store'}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
-  var b=j.bouts&&j.bouts[meta.id];if(b){data=b;}stamp(j.updated);render()}).catch(function(){});
-}
-render();stamp(meta.updated);pull();setInterval(pull,300000);window.addEventListener('resize',render);
-})();
-"""
+# ------------------------------------------------------------------ head to head table
+def h2h_html(red, blue):
+    def g(p, *path):
+        o = p
+        for k in path:
+            if not isinstance(o, dict) or o.get(k) is None:
+                return None
+            o = o[k]
+        return o
+    days = lambda p, ed: None
+    M = [("UFC record", lambda p: ("%d-%d-%d" % (p["record"]["w"], p["record"]["l"], p["record"]["d"])) if p.get("record") else None, None, None),
+         ("Age", lambda p: g(p, "tape", "age"), None, lambda v: F.f1(v)),
+         ("Reach", lambda p: g(p, "tape", "reach"), "high", lambda v: '%d"' % v),
+         ("Strikes landed / min", lambda p: g(p, "rates", "slpm"), "high", F.f1),
+         ("Striking accuracy", lambda p: g(p, "rates", "acc"), "high", pc),
+         ("Strikes absorbed / min", lambda p: g(p, "rates", "sapm"), "low", F.f1),
+         ("Striking defense", lambda p: g(p, "rates", "def"), "high", pc),
+         ("Takedowns / 15", lambda p: g(p, "rates", "td15"), "high", F.f1),
+         ("Takedown defense", lambda p: g(p, "rates", "tddef"), "high", pc),
+         ("Submission attempts / 15", lambda p: g(p, "rates", "sub15"), "high", F.f1),
+         ("Control share", lambda p: g(p, "rates", "ctrl"), "high", pc),
+         ("Knockdowns / fight", lambda p: g(p, "rates", "kd_pf"), "high", lambda v: F.f1(v, 2)),
+         ("Knockdowns absorbed", lambda p: g(p, "durability", "kd_abs_pf"), "low", lambda v: F.f1(v, 2)),
+         ("Finish rate of wins", lambda p: g(p, "finish", "finish_rate"), None, pc),
+         ("Went to decision", lambda p: g(p, "finish", "dec_rate"), None, pc),
+         ("Opponent strength", lambda p: g(p, "sos", "avg_opp_win"), "high", pc),
+         ("Late-round output", lambda p: g(p, "cardio", "ratio"), "high", pc)]
+    out = ['<div class="h2h"><div class="hd r" style="text-align:right">%s</div><div></div><div class="hd b">%s</div>' % (e(red["name"].split()[-1]), e(blue["name"].split()[-1]))]
+    shown = 0
+    for label, fn, better, fmt in M:
+        a, b = fn(red), fn(blue)
+        if a is None and b is None:
+            continue
+        shown += 1
+        fa = "n/a" if a is None else (fmt(a) if fmt else str(a))
+        fb = "n/a" if b is None else (fmt(b) if fmt else str(b))
+        wa = wb = ""
+        ba = bb = ""
+        if isinstance(a, (int, float)) and isinstance(b, (int, float)) and (a > 0 or b > 0):
+            mx = max(a, b) or 1
+            ba, bb = '<i style="width:%d%%"></i>' % round(a / mx * 100), '<i style="width:%d%%"></i>' % round(b / mx * 100)
+            if better and a != b:
+                aw = (a > b) if better == "high" else (a < b)
+                wa, wb = (" win", "") if aw else ("", " win")
+        out.append('<div class="vl%s">%s%s</div><div class="lbl">%s</div><div class="vr%s">%s%s</div>' % (wa, e(fa), ba, e(label), wb, e(fb), bb))
+    out.append('</div>')
+    return "".join(out), shown
 
 
-def hdr_glow(i):
-    v = glow_vars(i)
-    return "%s;border-color:rgba(var(--c),.7);box-shadow:0 0 18px rgba(var(--c),.45),0 0 46px rgba(var(--c),.2)" % v
+def common_html(red, blue, extra):
+    rn, bn = red["name"].split()[-1], blue["name"].split()[-1]
+    out = []
+    for pm in extra.get("prior", []):
+        who = red["name"] if pm["res"] == "W" else blue["name"] if pm["res"] == "L" else "No winner"
+        out.append('<div class="row"><span>Fought before (%s)</span><b>%s, %s</b></div>' % (e(pm["date"] or "date n/a"), e(who), e(pm["method"].strip())))
+    for c in extra.get("common", []):
+        f = lambda x: "%s, %s%s" % ({"W": "won", "L": "lost", "D": "drew"}.get(x["res"], x["res"]), e(x["method"].strip().replace("Decision - ", "dec ")), (" " + (x["date"] or "")[:4]) if x.get("date") else "")
+        out.append('<div class="row" style="display:block"><b style="display:block;text-align:left">Common opponent: %s</b><span class="small">%s %s &middot; %s %s</span></div>' % (
+            e(c["opp"]), e(rn), f(c["red"]), e(bn), f(c["blue"])))
+    return "".join(out) or '<p class="small" style="margin:0">No prior meeting and no common opponents in the UFC data.</p>'
 
 
-def bout_page(card, bout, hist, fighters, news, demo):
+def flags_html(flags):
+    if not flags:
+        return '<p class="small" style="margin:0">Nothing unusual found in the data.</p>'
+    cls = {"red": "t-red", "amber": "t-amber", "blue": "t-blue", "green": "t-green"}
+    out = []
+    for f in flags:
+        tx = e(f["text"])
+        if f.get("url") and f["url"] != "#":
+            tx = '<a href="%s" target="_blank" rel="noopener noreferrer">%s</a>' % (e(f["url"]), tx)
+        out.append('<div class="flag"><span class="tag %s">%s</span><span class="tx">%s</span><span class="src">Source: %s</span></div>' % (cls.get(f["level"], ""), e(f["tag"]), tx, e(f["src"])))
+    return "".join(out)
+
+
+def markets_html(red, blue, m):
+    mo, ro = m.get("method_odds"), m.get("round_odds")
+    if not (mo or ro):
+        return ""
+    from common import to_ml
+    rows = []
+    if mo:
+        labels = {"ko": "by KO/TKO", "sub": "by submission", "dec": "by decision"}
+        for side, p in (("red", red), ("blue", blue)):
+            for k, lab in labels.items():
+                v = to_ml(mo.get("%s_%s" % (side, k)))
+                if v:
+                    rows.append((p["name"] + " " + lab, v))
+    if ro:
+        line = ro.get("line", "")
+        for k, lab in (("over", "Over %s rounds" % line), ("under", "Under %s rounds" % line)):
+            v = to_ml(ro.get(k))
+            if v:
+                rows.append((lab, v))
+    if not rows:
+        return ""
+    body = "".join("<tr><td>%s</td><td>%s</td><td>%s</td></tr>" % (e(a), fmt_ml(v), pc(ml_to_prob(v), 1)) for a, v in rows)
+    return ('<div class="panel"><h3>Method and round markets</h3><div class="tw" style="margin-top:6px"><table class="t"><tr><th>Outcome</th><th>Price</th><th>Implied</th></tr>%s</table></div>'
+            '<div class="small" style="margin-top:6px">Entered by hand in manual.json. The free feeds do not carry these markets. Implied chances include the book\'s margin.</div></div>' % body)
+
+
+# ------------------------------------------------------------------ bout page
+FEM = {}
+
+
+def wc_disp(bout, female):
+    """Weight class label with the Women's prefix when it is a women's bout and the feed left it off."""
+    wc = bout.get("weight_class") or "Weight n/a"
+    return wc if (not female or F.is_female_wc(wc) or wc == "Weight n/a" or "catch" in wc.lower()) else "Women's " + wc
+
+
+def bout_page(card, bout, idx, order, hist, books, fighters, news, extra, manual, demo):
     ev = card["event"]
-    red = fighters[bout["red"]["name"]]
-    blue = fighters[bout["blue"]["name"]]
-    rn = F.weight_note(red, bout["weight_class"])
-    bn = F.weight_note(blue, bout["weight_class"])
+    red, blue = fighters[bout["red"]["name"]], fighters[bout["blue"]["name"]]
+    rn, bn = F.weight_note(red, bout["weight_class"]), F.weight_note(blue, bout["weight_class"])
+    fem = F.is_female_bout(bout, red, blue)
     ed = dt.date.fromisoformat(ev["date"])
     keys = F.matchup(red, blue, ed)
+    flags = FL.bout_flags(bout, red, blue, ev, news, manual, extra)
     h = hist.get("bouts", {}).get(bout["id"], {"points": []})
-    meta = {"id": bout["id"], "red": bout["red"]["name"], "blue": bout["blue"]["name"], "start": ev["start"], "live": LIVE_URL, "updated": hist.get("updated")}
-    tags = ['<span class="tag t-red">%s</span>' % e(bout["segment"] or "Card"), '<span class="tag">%s &middot; %d rounds</span>' % (e(bout["weight_class"] or "Weight n/a"), bout["rounds"])]
+    bk = books.get("bouts", {}).get(bout["id"], {"books": {}})
+    m = (manual or {}).get("bouts", {}).get(bout["id"], {})
+    meta = {"id": bout["id"], "red": bout["red"]["name"], "blue": bout["blue"]["name"], "start": ev["start"], "live": LIVE_BASE,
+            "updated": hist.get("updated"), "event": ev["name"], "date": ev["date"]}
+    gv = glow_vars(bout["order"] - 1)
+    tags = ['<span class="tag t-red">%s</span>' % e(bout["segment"] or "Card"), '<span class="tag">%s &middot; %d rounds</span>' % (e(wc_disp(bout, fem)), bout["rounds"]),
+            '<span class="tag">Fight %d of %d</span>' % (idx + 1, len(order))]
     if rn["outside"]:
         tags.append('<span class="tag t-amber">%s outside normal weight</span>' % e(bout["red"]["name"].split()[-1]))
     if bn["outside"]:
         tags.append('<span class="tag t-amber">%s outside normal weight</span>' % e(bout["blue"]["name"].split()[-1]))
-    out = ['<div class="wrap"><div class="nav"><a href="../card.html">Back to the card</a><a href="../index.html">The Spit Bucket</a></div>']
+    o = []
     if demo:
-        out.append('<div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers and line moves.</div>')
-    out.append('<div class="panel" style="%s"><div class="tags">%s</div><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px">'
-               '<div class="blk" style="font-size:clamp(24px,5.2vw,42px);line-height:1.1;color:var(--red)">%s</div><div class="blk" style="font-size:clamp(24px,5.2vw,42px);line-height:1.1;color:var(--blue);text-align:right">%s</div></div>'
-               '<div class="small" style="margin-top:6px">%s</div></div>' % (hdr_glow(bout["order"] - 1), "".join(tags), e(bout["red"]["name"]), e(bout["blue"]["name"]), when_label(ev["start"])))
-    out.append('<div class="panel" style="display:flex;flex-direction:column;gap:10px"><div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px"><h2 class="disp">Line movement</h2><span class="src" id="chk"></span></div>'
-               '<div id="cur" style="font-size:18px"></div><div class="legend"><span><i class="dot" style="background:var(--red)"></i>%s</span><span><i class="dot" style="background:var(--blue)"></i>%s</span>'
-               '<span class="small" id="open"></span></div><div class="chartbox" id="chart"></div>'
-               '<div class="small">Moneyline, American odds. A dot marks each moment the line changed; the line steps to the new price and carries forward until the next change. Hover or tap a dot for its time. '
-               'Checked every 5 minutes in the 7 days before the fight (GitHub may delay scheduled runs, so a gap is not always a quiet market). Not betting advice.</div></div>' % (e(bout["red"]["name"]), e(bout["blue"]["name"])))
-    out.append('<div class="cols">%s%s</div>' % (side_html(red, "red", bout, news.get(bout["red"]["name"], []), rn), side_html(blue, "blue", bout, news.get(bout["blue"]["name"], []), bn)))
+        o.append('<div class="alert warn"><b>DEMO DATA.</b> Fictional fighters, numbers, books and line moves.</div>')
+    o.append('<div class="panel" style="%s;border-color:rgba(var(--c),.7);box-shadow:0 0 18px rgba(var(--c),.45),0 0 46px rgba(var(--c),.2)"><div class="tags">%s</div>'
+             '<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;margin-top:10px">'
+             '<div class="blk" style="font-size:clamp(24px,5.2vw,42px);line-height:1.1;color:var(--red)">%s</div>'
+             '<div class="blk" style="font-size:clamp(24px,5.2vw,42px);line-height:1.1;color:var(--blue);text-align:right">%s</div></div>'
+             '<div class="small" style="margin-top:6px">%s</div></div>' % (gv, "".join(tags), e(bout["red"]["name"]), e(bout["blue"]["name"]), when_label(ev["start"])))
+    o.append('<nav class="subnav"><a href="#overview">Overview</a><a href="#line">Line</a><a href="#compare">Compare</a><a href="#fighters">Fighters</a><a href="#fit">Matchup</a><a href="#pick">My pick</a></nav>')
+    # overview
+    tile = lambda k, vid, nid: '<div class="tile"><span class="k">%s</span><span class="v" id="%s">&ndash;</span><span class="n" id="%s"></span></div>' % (k, vid, nid)
+    o.append('<section class="sec" id="overview"><div class="sech"><h2>Overview</h2><span class="small">Market snapshot and things to check</span></div>'
+             '<div class="tiles">%s%s%s%s</div><div class="panel"><h3>Things to check</h3><div style="margin-top:4px">%s</div></div></section>' % (
+                 tile("Current line", "mk-line", "mk-line-n"), tile("Market win chance", "mk-fair", "mk-fair-n"), tile("Book margin", "mk-vig", "mk-vig-n"), tile("Move since open", "mk-move", "mk-move-n"), flags_html(flags)))
+    # line
+    price = ('<div class="panel"><h3>Price check</h3><p class="small" style="margin:4px 0 10px">Type the price you are being offered. The line is pre-filled from the tracker.</p>'
+             '<div class="fgrid"><label class="f">Side<select id="pc-side"><option value="r">%s</option><option value="b">%s</option></select></label>'
+             '<label class="f">Odds<input id="pc-odds" inputmode="numeric" placeholder="-150"></label>'
+             '<label class="f">Stake ($)<input id="pc-stake" type="number" min="0" step="1" value="10"></label>'
+             '<label class="f">Your win chance %%<input id="pc-ch" type="number" min="1" max="99" step="1" placeholder="optional"></label>'
+             '<label class="f">Bankroll ($)<input id="pc-bank" type="number" min="0" step="10" placeholder="optional"></label></div>'
+             '<div class="out" id="pc-out" style="margin-top:12px"></div></div>' % (e(bout["red"]["name"]), e(bout["blue"]["name"])))
+    o.append('<section class="sec" id="line"><div class="sech"><h2>Line</h2><span class="small" id="chk"></span></div>'
+             '<div class="panel stack"><div class="legend"><span><i class="dot" style="background:var(--red)"></i>%s</span><span><i class="dot" style="background:var(--blue)"></i>%s</span></div>'
+             '<div class="chartbox" id="chart"></div><div class="small">Moneyline, American odds. A dot marks each moment the line changed; the line steps to the new price and carries forward until the next change. '
+             'Hover or tap a dot for its time. Checked every 5 minutes in the 7 days before the fight (GitHub may delay scheduled runs, so a gap is not always a quiet market).</div></div>'
+             '<div class="two"><div class="stack"><div class="panel"><h3>Fast moves</h3><div id="sharp" style="margin-top:4px"></div></div>'
+             '<div class="panel"><h3>Prices by source</h3><div id="bk" style="margin-top:8px"></div></div>%s</div>%s</div></section>' % (
+                 e(bout["red"]["name"]), e(bout["blue"]["name"]), markets_html(red, blue, m), price))
+    # compare
+    h2, shown = h2h_html(red, blue)
+    o.append('<section class="sec" id="compare"><div class="sech"><h2>Head to head</h2><span class="small">Brighter bar = edge on that measure</span></div><div class="panel">%s</div></section>' % (
+        h2 if shown else '<div class="panel small">Not enough UFC history to compare.</div>'))
+    # fighters
+    o.append('<section class="sec" id="fighters"><div class="sech"><h2>The fighters</h2></div><div class="cols">%s%s</div></section>' % (
+        side_html(red, "red", bout, news.get(bout["red"]["name"], []), rn), side_html(blue, "blue", bout, news.get(bout["blue"]["name"], []), bn)))
+    # fit
     kh = "".join('<div class="row" style="display:block"><b style="display:block;text-align:left">%s</b><span style="color:var(--text)">%s</span></div>' % (e(a), e(b)) for a, b in keys)
-    out.append('<div class="panel"><h2 class="disp">How the styles play into this fight</h2>%s<div class="small" style="margin-top:8px">Generated by fixed rules from the numbers above; it spots matchups, it does not predict winners.</div></div>' % (
-        kh or '<p class="small">Not enough stat history on one or both fighters to compare styles.</p>'))
-    out.append('</div>')
-    head_data = ('<script id="chartmeta" type="application/json">%s</script><script id="chartdata" type="application/json">%s</script>' % (
-        json.dumps(meta).replace("</", "<\\/"), json.dumps(h).replace("</", "<\\/")))
-    tz = ("<script>document.querySelectorAll('time[data-local]').forEach(function(t){var d=new Date(t.getAttribute('datetime'));"
-          "if(!isNaN(d))t.textContent=d.toLocaleString([],{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})})</script>")
-    return page("%s vs %s · The Spit Bucket" % (bout["red"]["name"], bout["blue"]["name"]), "".join(out) + head_data + tz + "<script>" + CHART_JS + "</script>", root="../")
+    o.append('<section class="sec" id="fit"><div class="sech"><h2>How the styles play</h2></div><div class="two"><div class="panel"><h3>Style matchup</h3>%s'
+             '<div class="small" style="margin-top:8px">Generated by fixed rules from the numbers above; it spots matchups, it does not predict winners.</div></div>'
+             '<div class="panel"><h3>Prior meetings and common opponents</h3><div style="margin-top:4px">%s</div></div></div></section>' % (
+                 kh or '<p class="small">Not enough stat history on one or both fighters to compare styles.</p>', common_html(red, blue, extra or {})))
+    # pick
+    o.append('<section class="sec" id="pick"><div class="sech"><h2>My pick</h2><span class="small">Saved on this device only</span></div><div class="panel stack">'
+             '<div class="btnrow"><button class="btn red" id="pk-red" type="button">Back %s</button><button class="btn blue" id="pk-blue" type="button">Back %s</button><button class="btn" id="pk-pass" type="button">Pass</button></div>'
+             '<div class="fgrid"><label class="f">Odds taken<input id="pk-odds" inputmode="numeric" placeholder="current line"></label><label class="f">Stake ($)<input id="pk-stake" type="number" min="0" step="1" value="10"></label>'
+             '<label class="f" style="grid-column:span 2">Note<input id="pk-note" maxlength="200" placeholder="Why this pick?"></label></div>'
+             '<div id="pk-saved"></div><div class="small">Saved picks appear on the <a href="../picks.html">My picks</a> page, where you can settle them and combine them into a parlay.</div></div></section>' % (
+                 e(bout["red"]["name"].split()[-1]), e(bout["blue"]["name"].split()[-1])))
+    # pager
+    pv = order[idx - 1] if idx > 0 else None
+    nx = order[idx + 1] if idx + 1 < len(order) else None
+    pg = ('<nav class="pager" aria-label="Fights"><a id="prev-link" %s><span class="k">&larr; Previous</span><span class="blk" style="font-size:14px">%s</span></a>'
+          '<a class="mid" href="../card.html"><span class="k">Contents</span><span>%d / %d</span></a>'
+          '<a id="next-link" class="nx" %s><span class="k">Next &rarr;</span><span class="blk" style="font-size:14px">%s</span></a></nav>' % (
+              ('href="%s.html"' % e(pv["id"])) if pv else 'class="off"', ("%s vs %s" % (e(pv["red"]["name"].split()[-1]), e(pv["blue"]["name"].split()[-1]))) if pv else "",
+              idx + 1, len(order),
+              ('href="%s.html"' % e(nx["id"])) if nx else 'class="off"', ("%s vs %s" % (e(nx["red"]["name"].split()[-1]), e(nx["blue"]["name"].split()[-1]))) if nx else ""))
+    o.append(pg)
+    o.append('<p class="foot">Tip: swipe left or right, or use the arrow keys, to turn the page. Bout ID for manual.json: <code>%s</code></p>' % e(bout["id"]))
+    scripts = ('<script id="meta" type="application/json">%s</script><script id="hist" type="application/json">%s</script><script id="books" type="application/json">%s</script>'
+               '<script>%s%s%s</script>' % (jdump(meta), jdump(h), jdump(bk), TZ_JS, "var ROOT='../';" + A.COMMON_JS, A.BOUT_JS))
+    return page("%s vs %s · The Spit Bucket" % (bout["red"]["name"], bout["blue"]["name"]), "".join(o), root="../", active="card", scripts=scripts)
 
 
+# ------------------------------------------------------------------ picks + archive
+def picks_page():
+    body = ('<div class="sec"><div class="sech"><h2>My picks</h2><span class="small">Saved on this device only</span></div><div id="sum"></div>'
+            '<div class="panel" id="rows"></div>'
+            '<div class="panel" id="parlay" hidden><h3>Parlay builder</h3><div id="pl-body" style="margin-top:8px"></div></div>'
+            '<p class="small">Picks are stored in this browser. Clearing site data, or using a different device, starts you fresh. Results are marked by you; nothing here is checked against real outcomes.</p></div>')
+    scripts = '<script>var ROOT="";%s%s</script>' % (A.COMMON_JS, A.PICKS_JS)
+    return page("My picks · The Spit Bucket", body, active="picks", scripts=scripts)
+
+
+def spark(points):
+    pts = [(parse_iso(t).timestamp(), ml) for t, ml in points]
+    if len(pts) < 2:
+        return ""
+    t0, t1 = pts[0][0], pts[-1][0]
+    ps = [ml_to_prob(m) for _, m in pts]
+    lo, hi = min(ps), max(ps)
+    span = (hi - lo) or .01
+    X = lambda t: 2 + (t - t0) / ((t1 - t0) or 1) * 156
+    Y = lambda p: 30 - (p - lo) / span * 26
+    d = "M%.1f %.1f" % (X(pts[0][0]), Y(ps[0]))
+    for (t, _), p in zip(pts[1:], ps[1:]):
+        d += " H%.1f V%.1f" % (X(t), Y(p))
+    return '<svg viewBox="0 0 160 34" width="160" height="34" role="img" aria-label="Line movement"><path d="%s" fill="none" stroke="#ff5a4d" stroke-width="2"/></svg>' % d
+
+
+def archive_page(arch):
+    evs = (arch or {}).get("events", [])
+    body = ['<div class="sec"><div class="sech"><h2>Past cards</h2><span class="small">Opening and closing lines, with results when available</span></div>']
+    if not evs:
+        body.append('<div class="panel"><p class="small" style="margin:0">No past cards yet. Each card is saved automatically once it has started, so this page fills in after your first event.</p></div>')
+    for i, ev in enumerate(evs):
+        fav_ok = fav_n = 0
+        rows = []
+        for b in ev["bouts"]:
+            op, cl, r = b.get("open"), b.get("close"), b.get("result")
+            move = ""
+            if op and cl:
+                a, z = ml_to_prob(op[0]) / (ml_to_prob(op[0]) + ml_to_prob(op[1])), ml_to_prob(cl[0]) / (ml_to_prob(cl[0]) + ml_to_prob(cl[1]))
+                move = "%+.1f pts toward %s" % ((z - a) * 100, b["red"].split()[-1] if z > a else b["blue"].split()[-1]) if abs(z - a) >= .0005 else "No move"
+            if r and r.get("winner") and cl:
+                fav = b["red"] if cl[0] < cl[1] else b["blue"]
+                fav_n += 1
+                fav_ok += 1 if norm_eq(fav, r["winner"]) else 0
+            res = "Result pending" if not r else ("%s by %s, R%s %s" % (r["winner"], r["method"].replace("Decision - ", "dec ").strip(), r["round"], r["time"]) if r.get("winner") else "No winner (%s)" % r["method"])
+            rows.append('<tr><td>%s vs %s<div class="small">%s</div></td><td>%s</td><td>%s</td><td class="small">%s</td><td>%s</td><td>%s</td></tr>' % (
+                e(b["red"]), e(b["blue"]), e(b.get("weight_class") or ""), (fmt_ml(op[0]) + " / " + fmt_ml(op[1])) if op else "n/a", (fmt_ml(cl[0]) + " / " + fmt_ml(cl[1])) if cl else "n/a",
+                e(move), e(res), spark(b.get("points") or [])))
+        summ = "Favorites (by closing line) won %d of %d decided fights." % (fav_ok, fav_n) if fav_n else "Results not yet in the stats source."
+        body.append('<details class="panel"%s><summary style="cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;gap:10px"><span class="blk">%s</span><span class="small">%s</span></summary>'
+                    '<p class="small">%s</p><div class="tw"><table class="t"><tr><th>Fight</th><th>Open</th><th>Close</th><th>Move</th><th>Result</th><th>Line</th></tr>%s</table></div></details>' % (
+                        " open" if i == 0 else "", e(ev["name"]), e(ev["date"]), e(summ), "".join(rows)))
+    body.append('<p class="small">Lines are the ones this site tracked (see the notes on each line page), not official closing lines. Results come from the UFCStats mirror, which refreshes daily.</p></div>')
+    return page("Past cards · The Spit Bucket", "".join(body), active="archive", scripts='<script>var ROOT="";%s</script>' % A.COMMON_JS)
+
+
+def norm_eq(a, b):
+    from common import norm
+    return norm(a) == norm(b) or norm(a).split()[-1] == norm(b).split()[-1]
+
+
+# ------------------------------------------------------------------ main
 def main():
     card = load_json(DATA / "card.json")
     fighters = (load_json(DATA / "fighters.json") or {}).get("fighters", {})
-    hist = load_json(DATA / "history.json", {"bouts": {}})
-    news = load_json(DATA / "news.json", {})
+    hist = load_json(DATA / "history.json", {"bouts": {}}) or {"bouts": {}}
+    books = load_json(DATA / "books.json", {"bouts": {}}) or {"bouts": {}}
+    news = load_json(DATA / "news.json", {}) or {}
+    extra = load_json(DATA / "bouts_extra.json", {}) or {}
+    FEM.update({k: bool(v.get("female")) for k, v in extra.items() if isinstance(v, dict)})
+    arch = load_json(DATA / "archive.json", {"events": []})
     demo = bool(card and card["event"].get("source") == "demo")
+    manual = load_json(DATA / "manual_demo.json", {}) if demo else load_json(ROOT / "manual.json", {})
     if SITE.exists():
         shutil.rmtree(SITE)
     (SITE / "bout").mkdir(parents=True)
@@ -421,18 +528,19 @@ def main():
                     dest.mkdir(exist_ok=True)
                     shutil.copy(f, dest / f.name)
     (SITE / "index.html").write_text(cover(card), encoding="utf-8")
+    (SITE / "picks.html").write_text(picks_page(), encoding="utf-8")
+    (SITE / "archive.html").write_text(archive_page(arch), encoding="utf-8")
     if not card:
-        (SITE / "card.html").write_text(page("Fight card", '<div class="wrap"><div class="panel"><h2>No card yet</h2><p>No upcoming card was found. See README: fill in card_override.json.</p></div></div>'), encoding="utf-8")
+        (SITE / "card.html").write_text(page("Contents", '<div class="panel"><h2>No card yet</h2><p>No upcoming card was found. See README: fill in card_override.json.</p></div>', active="card"), encoding="utf-8")
         return
-    (SITE / "card.html").write_text(card_page(card, hist, demo), encoding="utf-8")
-    n = 0
+    order = [b for b in card["bouts"] if b["red"]["name"] in fighters and b["blue"]["name"] in fighters]
     for b in card["bouts"]:
-        if b["red"]["name"] not in fighters or b["blue"]["name"] not in fighters:
+        if b not in order:
             print("  skip %s: no fighter profile (run fighters.py)" % b["id"])
-            continue
-        (SITE / "bout" / (b["id"] + ".html")).write_text(bout_page(card, b, hist, fighters, news, demo), encoding="utf-8")
-        n += 1
-    print("built cover, card and %d bout pages -> %s" % (n, SITE))
+    (SITE / "card.html").write_text(card_page(card, hist, demo, order), encoding="utf-8")
+    for i, b in enumerate(order):
+        (SITE / "bout" / (b["id"] + ".html")).write_text(bout_page(card, b, i, order, hist, books, fighters, news, extra.get(b["id"], {}), manual, demo), encoding="utf-8")
+    print("built cover, contents, %d fight pages, picks and archive -> %s" % (len(order), SITE))
 
 
 if __name__ == "__main__":
