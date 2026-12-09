@@ -69,7 +69,11 @@ background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,0));poi
 @media(prefers-reduced-motion:reduce){.bout{animation:none;transition:none}.bulb{animation:none!important}}
 .hdr{display:flex;align-items:center;gap:14px}.avatar{flex:0 0 auto;width:84px;height:84px;border-radius:50%;object-fit:cover;object-position:top;border:3px solid var(--line);background:var(--panel2)}
 .avatar.red{border-color:var(--red)}.avatar.blue{border-color:var(--blue)}
-.sign svg{display:block;width:100%;max-width:1000px;margin:0 auto;height:auto;border-radius:16px;border:1px solid #4a1a3d;box-shadow:0 0 30px rgba(255,63,164,.25)}
+.evhead{background:#000;border-radius:16px;border-bottom:3px solid var(--red);padding:28px 16px 24px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:10px}
+.evk{font-size:clamp(9px,2.2vw,22px);letter-spacing:.4em;text-transform:uppercase;color:#ff9a90;font-weight:700}
+.evname{margin:0;font-size:clamp(22px,5.6vw,56px);line-height:1.1;color:#fff}
+.evvenue{font-size:clamp(12px,3.1vw,31px);line-height:1.2;color:#ffd7d2}
+.evtime{font-size:clamp(15px,4vw,40px);line-height:1.15;color:#ffd24a;margin-top:6px}
 .bulb{animation:bulb 1.4s steps(1) infinite}
 @keyframes bulb{0%{opacity:1}50%{opacity:.25}100%{opacity:1}}
 .install{margin-top:8px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;padding:12px 0 4px}
@@ -185,120 +189,17 @@ def cover(card):
 
 
 
-# ------------------------------------------------------------------ billboard on a night-time strip (original illustration)
+# ------------------------------------------------------------------ event header (plain black, blocky type)
 def billboard(ev):
-    """An original illustration: a glowing billboard in front of a generic neon city skyline at night. The board carries the card
-    name, venue and local start time (the time is filled in by the browser so it shows in the viewer's own time zone).
-    No real buildings, logos or brands are drawn."""
-    import random
-    rnd = random.Random(11)
-    name = (ev.get("name") or "Fight night").upper()
-    lines = textwrap.wrap(name, 22) or [name]
-    fs, step = 56, 64
-    if len(lines) > 2:
-        lines, fs, step = textwrap.wrap(name, 28)[:3], 44, 52
+    """Card name, venue and local start time on a plain black background in blocky type.
+    The time is filled in by the browser so it shows in the viewer's own time zone."""
     venue = ev.get("venue") or "Location to be announced"
-    vl = textwrap.wrap(venue, 34)[:(1 if len(lines) > 2 else 2)]
-    neon = ["#ff3fa4", "#2fe6ff", "#ffd24a", "#a66bff", "#ff5a4d", "#4dff9a"]
-    out = []
-    # skyline: far layer, then nearer layer with neon edges, lit windows only
-    x = -10
-    layers = []
-    while x < 1010:
-        w = rnd.randint(44, 96)
-        h = rnd.choice([150, 190, 230, 270, 320, 380, 230, 190])
-        layers.append((x, w, h))
-        x += w + rnd.randint(0, 8)
-    far, wins = [], []
-    for (bx, w, h) in layers:
-        top = 540 - h
-        far.append('<rect x="%d" y="%d" width="%d" height="%d" fill="#1b0d33"/>' % (bx, top, w, h))
-        if rnd.random() < .6:
-            c = rnd.choice(neon)
-            far.append('<rect x="%d" y="%d" width="%d" height="4" fill="%s" filter="url(#nb)"/>' % (bx, top, w, c))
-            if rnd.random() < .5:
-                far.append('<rect x="%d" y="%d" width="4" height="%d" fill="%s" opacity=".8" filter="url(#nb)"/>' % (bx + w - 4, top, h * .6, c))
-        for wy in range(top + 14, 530, 16):
-            for wx in range(bx + 8, bx + w - 8, 12):
-                if rnd.random() < .24:
-                    wins.append('<rect x="%d" y="%d" width="5" height="7" fill="%s" opacity="%.2f"/>' % (wx, wy, rnd.choice(["#ffe9a8", "#fff", "#ffc4e8", "#bff4ff"]), rnd.uniform(.55, 1)))
-    # generic observation wheel (circle, spokes, gondola lights) on the left, partly behind the board
-    wheel = ['<g transform="translate(110 330)" opacity=".95"><circle r="120" fill="none" stroke="#2fe6ff" stroke-width="4" filter="url(#nb)"/><circle r="84" fill="none" stroke="#a66bff" stroke-width="2" opacity=".8"/>']
-    for i in range(12):
-        import math
-        an = math.radians(i * 30)
-        wheel.append('<line x1="0" y1="0" x2="%.1f" y2="%.1f" stroke="#2fe6ff" stroke-width="1.5" opacity=".6"/><circle cx="%.1f" cy="%.1f" r="6" fill="%s" filter="url(#nb)"/>' % (
-            120 * math.cos(an), 120 * math.sin(an), 120 * math.cos(an), 120 * math.sin(an), neon[i % len(neon)]))
-    wheel.append('</g><path d="M110 330 L70 540 M110 330 L150 540" stroke="#2fe6ff" stroke-width="4" opacity=".7" filter="url(#nb)"/>')
-    stars = "".join('<circle cx="%d" cy="%d" r="%.1f" fill="#fff" opacity="%.2f"/>' % (rnd.randint(0, 1000), rnd.randint(0, 260), rnd.uniform(.6, 1.6), rnd.uniform(.3, .9)) for _ in range(60))
-    # road: perspective light streaks
-    road = []
-    for i in range(14):
-        xx = 500 + (i - 6.5) * 150
-        road.append('<path d="M%d 540 L%d 640" stroke="%s" stroke-width="%d" opacity=".55"/>' % (500 + (i - 6.5) * 22, xx, "#ff3b3b" if i % 2 else "#fff3c4", 3 + i % 3))
-    bokeh = "".join('<circle cx="%d" cy="%d" r="%d" fill="%s" opacity="%.2f" filter="url(#soft)"/>' % (
-        rnd.randint(0, 1000), rnd.randint(380, 560), rnd.randint(7, 24), rnd.choice(neon), rnd.uniform(.18, .4)) for _ in range(30))
-    refl = "".join('<rect x="%d" y="546" width="%d" height="%d" fill="%s" opacity="%.2f" filter="url(#soft)"/>' % (
-        rnd.randint(0, 990), rnd.randint(3, 7), rnd.randint(40, 90), rnd.choice(neon), rnd.uniform(.25, .5)) for _ in range(34))
-    photo = None
-    for ext in PHOTO_EXT:
-        if (ROOT / "photos" / ("vegas-background.%s" % ext)).exists():
-            photo = "photos/vegas-background.%s" % ext
-            break
-    # billboard text
-    y = 162
-    t = ['<text x="500" y="%d" text-anchor="middle" font-size="22" letter-spacing="9" fill="#ff9ac8" font-weight="700">UP NEXT</text>' % y]
-    for ln in lines:
-        y += (10 + fs) if ln is lines[0] else step
-        t.append('<text x="500" y="%d" text-anchor="middle" font-size="%d" fill="#fff" style="font-family:Anton,Oswald,Impact,sans-serif">%s</text>' % (y, fs, e(ln)))
-    y += 14
-    for ln in vl:
-        y += 36 if ln is not vl[0] else 32
-        t.append('<text x="500" y="%d" text-anchor="middle" font-size="31" fill="#ffd9ec">%s</text>' % (y, e(ln)))
-    y += 54
-    t.append('<text id="sg-time" data-iso="%s" x="500" y="%d" text-anchor="middle" font-size="40" font-weight="800" fill="#ffd24a">%s</text>' % (
-        e(ev["start"]), y, e(ev["start"][:16].replace("T", " ") + " UTC")))
-    bulbs, k = [], 0
-    for bx in range(150, 860, 40):
-        for by in (112, 458):
-            bulbs.append('<circle class="bulb" cx="%d" cy="%d" r="6" fill="#fff0b8" filter="url(#bg)" style="animation-delay:%.1fs"/>' % (bx, by, 0 if k % 2 else .7))
-            k += 1
-    for by in range(152, 440, 40):
-        for bx in (122, 878):
-            bulbs.append('<circle class="bulb" cx="%d" cy="%d" r="6" fill="#fff0b8" filter="url(#bg)" style="animation-delay:%.1fs"/>' % (bx, by, 0 if k % 2 else .7))
-            k += 1
-    if photo:  # your own photo as the backdrop; a dark wash keeps the billboard readable
-        backdrop = ('<image href="%s" x="0" y="0" width="1000" height="640" preserveAspectRatio="xMidYMid slice"/>'
-                    '<rect width="1000" height="640" fill="#0a0414" opacity=".35"/>' % e(photo))
-        bokeh = refl = ""
-        road = []
-    else:
-        backdrop = ('<rect width="1000" height="640" fill="url(#sky)"/>%s<polygon points="230,540 270,540 400,0 330,0" fill="url(#beam)" opacity=".5"/>'
-                    '<polygon points="770,540 730,540 600,0 670,0" fill="url(#beam)" opacity=".4"/>%s%s%s' % (stars, "".join(far), "".join(wins), "".join(wheel)))
-    svg = ('<svg viewBox="0 0 1000 640" role="img" aria-label="%s" xmlns="http://www.w3.org/2000/svg">'
-           '<defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#07031a"/><stop offset=".55" stop-color="#2a0b3d"/><stop offset="1" stop-color="#8a1f4a"/></linearGradient>'
-           '<linearGradient id="beam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>'
-           '<linearGradient id="rd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a0f2e"/><stop offset="1" stop-color="#0a0510"/></linearGradient>'
-           '<radialGradient id="halo" cx="50%%" cy="50%%" r="50%%"><stop offset="0" stop-color="#ff3fa4" stop-opacity=".55"/><stop offset="1" stop-color="#ff3fa4" stop-opacity="0"/></radialGradient>'
-           '<filter id="nb" x="-50%%" y="-50%%" width="200%%" height="200%%"><feGaussianBlur stdDeviation="2.5" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-           '<filter id="glow" x="-20%%" y="-20%%" width="140%%" height="140%%"><feGaussianBlur stdDeviation="7" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter>'
-           '<filter id="bg" x="-200%%" y="-200%%" width="500%%" height="500%%"><feGaussianBlur stdDeviation="3"/></filter>'
-           '<filter id="soft" x="-100%%" y="-100%%" width="300%%" height="300%%"><feGaussianBlur stdDeviation="5"/></filter>'
-           '<linearGradient id="haze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ff5aa8" stop-opacity="0"/><stop offset="1" stop-color="#ff9a6b" stop-opacity=".42"/></linearGradient>'
-           '<radialGradient id="vig" cx="50%%" cy="48%%" r="75%%"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs>'
-           '%s'
-           '<rect y="380" width="1000" height="162" fill="url(#haze)"/>%s'
-           '<rect y="540" width="1000" height="100" fill="url(#rd)"/><rect y="536" width="1000" height="6" fill="#ff3fa4" opacity=".7" filter="url(#nb)"/>%s%s'
-           '<rect width="1000" height="640" fill="url(#vig)"/>'
-           '<ellipse cx="500" cy="290" rx="520" ry="230" fill="url(#halo)"/>'
-           '<rect x="300" y="450" width="26" height="92" fill="#0e0817"/><rect x="674" y="450" width="26" height="92" fill="#0e0817"/>'
-           '<g filter="url(#glow)"><rect x="130" y="120" width="740" height="330" rx="18" fill="#12060f" stroke="#ff3fa4" stroke-width="6"/></g>'
-           '<rect x="130" y="120" width="740" height="330" rx="18" fill="#12060f" stroke="#ff8ac6" stroke-width="2"/>'
-           '<rect x="146" y="136" width="708" height="298" rx="10" fill="none" stroke="#2fe6ff" stroke-width="2" opacity=".7"/>'
-           '%s%s</svg>') % (e("%s, %s" % (name.title(), venue)), backdrop, bokeh, "".join(road), refl, "".join(bulbs), "".join(t))
+    html_ = ('<header class="evhead"><div class="evk">Up next</div><h1 class="evname blk">%s</h1><div class="evvenue blk">%s</div>'
+             '<div class="evtime blk" id="sg-time" data-iso="%s">%s</div></header>' % (
+                 e((ev.get("name") or "Fight night").upper()), e(venue), e(ev["start"]), e(ev["start"][:16].replace("T", " ") + " UTC")))
     js = ("<script>(function(){var t=document.getElementById('sg-time'),d=new Date(t.getAttribute('data-iso'));if(!isNaN(d))t.textContent=d.toLocaleString([],"
           "{weekday:'short',month:'short',day:'numeric',hour:'numeric',minute:'2-digit',timeZoneName:'short'})})()</script>")
-    return '<div class="sign">%s</div>%s' % (svg, js)
+    return html_ + js
 
 
 # ------------------------------------------------------------------ card page
