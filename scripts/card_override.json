@@ -1,0 +1,7 @@
+{
+  "enabled": false,
+  "event": {"name": "UFC EXAMPLE", "date": "2026-12-12", "start": "2026-12-13T03:00:00Z", "venue": "Arena, City"},
+  "bouts": [
+    {"red": "Fighter One", "blue": "Fighter Two", "weight_class": "Lightweight", "rounds": 5, "segment": "Main card", "red_record": "10-1-0", "blue_record": "9-2-0"}
+  ]
+}
