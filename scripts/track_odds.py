@@ -20,7 +20,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from common import (DATA, get_json, iso, last_name, load_json, ml_to_prob, norm, now_utc, parse_iso,  # noqa: E402
-                    prob_to_ml, save_json, to_ml)
+                    prob_to_ml, save_json, slug, to_ml)
 from fetch_card import dig  # noqa: E402
 
 WINDOW_DAYS = 7
@@ -28,6 +28,9 @@ ODDS_API = "https://api.the-odds-api.com/v4/sports/mma_mixed_martial_arts/odds/?
 ODDS_MIN_GAP_MIN = int(os.environ.get("ODDS_API_MIN_GAP_MIN", "90"))   # ~16 calls/day => ~490/month if used all month
 ESPN = "https://site.api.espn.com/apis/site/v2/sports/mma/ufc/scoreboard"
 POLY = "https://gamma-api.polymarket.com/public-search?q=%s&limit_per_type=5"
+
+
+BOOKS = {}   # bout id -> {book name: [red_ml, blue_ml]}, filled by the sources below and saved to books.json
 
 
 def same(a, b):
@@ -58,11 +61,14 @@ def src_espn(bouts):
                 ml = [to_ml(dig(x, "odds", "moneyLine")) for x in cs]
             if None in ml:
                 continue
+            prov = dig(odds, "provider", "name") or "ESPN"
             for b in bouts:
                 if same(b["red"]["name"], names[0]) and same(b["blue"]["name"], names[1]):
                     got[b["id"]] = (ml[0], ml[1], "ESPN")
+                    BOOKS.setdefault(b["id"], {})[prov] = [ml[0], ml[1]]
                 elif same(b["red"]["name"], names[1]) and same(b["blue"]["name"], names[0]):
                     got[b["id"]] = (ml[1], ml[0], "ESPN")
+                    BOOKS.setdefault(b["id"], {})[prov] = [ml[1], ml[0]]
     return got
 
 
@@ -95,6 +101,7 @@ def src_polymarket(bouts):
                 if tot <= 0:
                     continue
                 got[b["id"]] = (prob_to_ml(pr / tot), prob_to_ml(pb / tot), "Polymarket")
+                BOOKS.setdefault(b["id"], {})["Polymarket (prediction market)"] = [prob_to_ml(pr / tot), prob_to_ml(pb / tot)]
                 break
             if b["id"] in got:
                 break
@@ -124,6 +131,7 @@ def src_oddsapi(bouts, state):
                 # median of all bookmakers' prices for each fighter, so one book's glitch does not move the chart
                 pr, pb = [], []
                 for bk in g.get("bookmakers", []):
+                    one = {}
                     for mk in bk.get("markets", []):
                         if mk.get("key") != "h2h":
                             continue
@@ -131,7 +139,11 @@ def src_oddsapi(bouts, state):
                             v = to_ml(o.get("price"))
                             if v is None:
                                 continue
-                            (pr if same(b["red"]["name"], o.get("name", "")) else pb).append(v)
+                            side = 0 if same(b["red"]["name"], o.get("name", "")) else 1
+                            (pr if side == 0 else pb).append(v)
+                            one[side] = v
+                    if 0 in one and 1 in one:
+                        BOOKS.setdefault(b["id"], {})[bk.get("title") or bk.get("key")] = [one[0], one[1]]
                 if pr and pb:
                     mr, mb = sorted(pr)[len(pr) // 2], sorted(pb)[len(pb) // 2]
                     got[b["id"]] = (mr, mb, "Odds API (median of %d books)" % len(pr))
@@ -139,6 +151,20 @@ def src_oddsapi(bouts, state):
 
 
 # ---------------------------------------------------------------- main
+def update_events(card, now):
+    """Remember every card we have seen so the archive page can show past events later."""
+    ev = card["event"]
+    key = slug("%s %s" % (ev["name"], ev["date"]))
+    events = load_json(DATA / "events.json", {"events": {}})
+    events["events"][key] = {"name": ev["name"], "date": ev["date"], "start": ev["start"], "venue": ev.get("venue"),
+                             "seen": iso(now), "bouts": [{"id": b["id"], "red": b["red"]["name"], "blue": b["blue"]["name"],
+                                                          "weight_class": b["weight_class"], "segment": b["segment"], "order": b["order"]} for b in card["bouts"]]}
+    if len(events["events"]) > 80:
+        for k in sorted(events["events"], key=lambda k: events["events"][k]["start"])[:-80]:
+            del events["events"][k]
+    save_json(DATA / "events.json", events)
+
+
 def main():
     card = load_json(DATA / "card.json")
     if not card:
@@ -146,6 +172,7 @@ def main():
         return
     start = parse_iso(card["event"]["start"])
     now = now_utc()
+    update_events(card, now)
     if now >= start:
         print("event has started; tracking stopped")
         return
@@ -157,14 +184,15 @@ def main():
     state = load_json(DATA / "tracker_state.json", {})
     pending = {b["id"]: b for b in bouts}
     found = {}
-    for fn in (src_espn, src_polymarket):
+    have_key = bool(os.environ.get("ODDS_API_KEY"))
+    # With a key, use sportsbook prices only (ESPN's book line, then the Odds API median). Polymarket is a prediction market,
+    # not a sportsbook, so it is used only when there is no key, and never mixed into a sportsbook line.
+    order = (src_espn, src_oddsapi) if have_key else (src_espn, src_polymarket)
+    for fn in order:
         todo = [b for i, b in pending.items() if i not in found]
         if not todo:
             break
-        found.update(fn(todo))
-    todo = [b for i, b in pending.items() if i not in found]
-    if todo:
-        found.update(src_oddsapi(todo, state))
+        found.update(fn(todo, state) if fn is src_oddsapi else fn(todo))
     t = iso(now)
     added = 0
     for bid, (r, bl, src) in found.items():
@@ -174,6 +202,11 @@ def main():
         if not pts or (pts[-1][1], pts[-1][2]) != (r, bl):
             pts.append([t, r, bl, src])
             added += 1
+    books = load_json(DATA / "books.json", {"bouts": {}})
+    for bid, bk in BOOKS.items():
+        books["bouts"][bid] = {"t": t, "books": bk}
+    books["updated"] = t
+    save_json(DATA / "books.json", books)
     hist["updated"] = t
     hist["checked"] = len(found)
     hist["event_start"] = card["event"]["start"]
