@@ -1,0 +1,117 @@
+{
+ "events": {
+  "ufc-335-oliveira-vs-lopes-2026-12-12": {
+   "name": "UFC 335: Oliveira vs. Lopes",
+   "date": "2026-12-12",
+   "start": "2026-12-12T22:00:00Z",
+   "venue": "T-Mobile Arena, Las Vegas, NV",
+   "seen": "2026-12-12T07:55:55Z",
+   "bouts": [
+    {
+     "id": "conceicao-vs-rojas",
+     "red": "Roque Conceição",
+     "blue": "Nilson Rojas",
+     "weight_class": "Flyweight",
+     "segment": "Main card",
+     "order": 1
+    },
+    {
+     "id": "hill-vs-dyer",
+     "red": "Angela Hill",
+     "blue": "Shanelle Dyer",
+     "weight_class": "W Strawweight",
+     "segment": "Main card",
+     "order": 2
+    },
+    {
+     "id": "yannis-vs-wellmaker",
+     "red": "John Yannis",
+     "blue": "Malcolm Wellmaker",
+     "weight_class": "Featherweight",
+     "segment": "Main card",
+     "order": 3
+    },
+    {
+     "id": "cavalcanti-vs-montague",
+     "red": "Jacqueline Cavalcanti",
+     "blue": "Michelle Montague",
+     "weight_class": "W Bantamweight",
+     "segment": "Main card",
+     "order": 4
+    },
+    {
+     "id": "tafa-vs-pasley",
+     "red": "Junior Tafa",
+     "blue": "Quentin Pasley",
+     "weight_class": "Catch Weight",
+     "segment": "Main card",
+     "order": 5
+    },
+    {
+     "id": "gutierrez-vs-haddon",
+     "red": "Chris Gutierrez",
+     "blue": "Cody Haddon",
+     "weight_class": "Bantamweight",
+     "segment": "Prelims",
+     "order": 6
+    },
+    {
+     "id": "padilla-vs-hooper",
+     "red": "Chris Padilla",
+     "blue": "Chase Hooper",
+     "weight_class": "Lightweight",
+     "segment": "Prelims",
+     "order": 7
+    },
+    {
+     "id": "phillips-vs-ewing",
+     "red": "Kyler Phillips",
+     "blue": "Ethyn Ewing",
+     "weight_class": "Bantamweight",
+     "segment": "Prelims",
+     "order": 8
+    },
+    {
+     "id": "ewert-vs-pinas",
+     "red": "Chris Ewert",
+     "blue": "Damian Pinas",
+     "weight_class": "Light Heavyweight",
+     "segment": "Prelims",
+     "order": 9
+    },
+    {
+     "id": "green-vs-gordon",
+     "red": "King Green",
+     "blue": "Jared Gordon",
+     "weight_class": "Catch Weight",
+     "segment": "Early prelims",
+     "order": 10
+    },
+    {
+     "id": "moreno-vs-johnson",
+     "red": "Brandon Moreno",
+     "blue": "Charles Johnson",
+     "weight_class": "Flyweight",
+     "segment": "Early prelims",
+     "order": 11
+    },
+    {
+     "id": "pavlovich-vs-pereira",
+     "red": "Sergei Pavlovich",
+     "blue": "Alex Pereira",
+     "weight_class": "Heavyweight",
+     "segment": "Early prelims",
+     "order": 12
+    },
+    {
+     "id": "oliveira-vs-lopes",
+     "red": "Charles Oliveira",
+     "blue": "Diego Lopes",
+     "weight_class": "Lightweight",
+     "segment": "Early prelims",
+     "order": 13
+    }
+   ]
+  }
+ }
+}

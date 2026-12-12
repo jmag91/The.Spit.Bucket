@@ -1,0 +1,374 @@
+{
+ "bouts": {
+  "conceicao-vs-rojas": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     -210,
+     177
+    ],
+    "DraftKings": [
+     -218,
+     180
+    ],
+    "BetMGM": [
+     -220,
+     180
+    ],
+    "FanDuel": [
+     -225,
+     188
+    ],
+    "Bovada": [
+     -205,
+     173
+    ],
+    "BetRivers": [
+     -215,
+     170
+    ]
+   }
+  },
+  "hill-vs-dyer": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     247,
+     -300
+    ],
+    "BetMGM": [
+     240,
+     -300
+    ],
+    "Bovada": [
+     230,
+     -280
+    ],
+    "BetRivers": [
+     205,
+     -265
+    ],
+    "FanDuel": [
+     235,
+     -290
+    ],
+    "DraftKings": [
+     230,
+     -285
+    ]
+   }
+  },
+  "yannis-vs-wellmaker": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     140,
+     -165
+    ],
+    "BetRivers": [
+     130,
+     -162
+    ],
+    "FanDuel": [
+     136,
+     -162
+    ],
+    "Bovada": [
+     135,
+     -160
+    ],
+    "DraftKings": [
+     130,
+     -155
+    ],
+    "BetMGM": [
+     135,
+     -165
+    ]
+   }
+  },
+  "cavalcanti-vs-montague": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     142,
+     -162
+    ],
+    "DraftKings": [
+     136,
+     -162
+    ],
+    "BetMGM": [
+     145,
+     -180
+    ],
+    "FanDuel": [
+     136,
+     -162
+    ],
+    "Bovada": [
+     140,
+     -165
+    ],
+    "BetRivers": [
+     125,
+     -157
+    ]
+   }
+  },
+  "padilla-vs-hooper": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     -182,
+     154
+    ],
+    "BetRivers": [
+     -186,
+     150
+    ],
+    "DraftKings": [
+     -180,
+     150
+    ],
+    "BetMGM": [
+     -180,
+     145
+    ],
+    "FanDuel": [
+     -180,
+     152
+    ],
+    "Bovada": [
+     -177,
+     153
+    ]
+   }
+  },
+  "gutierrez-vs-haddon": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     287,
+     -355
+    ],
+    "BetRivers": [
+     255,
+     -335
+    ],
+    "DraftKings": [
+     285,
+     -360
+    ],
+    "BetMGM": [
+     275,
+     -350
+    ],
+    "FanDuel": [
+     295,
+     -370
+    ],
+    "Bovada": [
+     275,
+     -340
+    ]
+   }
+  },
+  "tafa-vs-pasley": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     291,
+     -360
+    ],
+    "DraftKings": [
+     275,
+     -345
+    ],
+    "BetMGM": [
+     300,
+     -375
+    ],
+    "FanDuel": [
+     270,
+     -335
+    ],
+    "Bovada": [
+     280,
+     -350
+    ],
+    "BetRivers": [
+     260,
+     -345
+    ]
+   }
+  },
+  "phillips-vs-ewing": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     233,
+     -282
+    ],
+    "DraftKings": [
+     230,
+     -285
+    ],
+    "BetRivers": [
+     215,
+     -278
+    ],
+    "FanDuel": [
+     240,
+     -295
+    ],
+    "BetMGM": [
+     230,
+     -295
+    ],
+    "Bovada": [
+     240,
+     -290
+    ]
+   }
+  },
+  "ewert-vs-pinas": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     788,
+     -1250
+    ],
+    "BetRivers": [
+     750,
+     -1430
+    ],
+    "FanDuel": [
+     610,
+     -900
+    ],
+    "Bovada": [
+     700,
+     -1100
+    ],
+    "DraftKings": [
+     750,
+     -1200
+    ]
+   }
+  },
+  "green-vs-gordon": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     -235,
+     197
+    ],
+    "BetRivers": [
+     -240,
+     188
+    ],
+    "FanDuel": [
+     -225,
+     188
+    ],
+    "Bovada": [
+     -235,
+     195
+    ],
+    "DraftKings": [
+     -230,
+     190
+    ],
+    "BetMGM": [
+     -250,
+     200
+    ]
+   }
+  },
+  "moreno-vs-johnson": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "BetOnline.ag": [
+     -245,
+     205
+    ],
+    "DraftKings": [
+     -245,
+     200
+    ],
+    "BetRivers": [
+     -265,
+     205
+    ],
+    "FanDuel": [
+     -250,
+     205
+    ],
+    "BetMGM": [
+     -250,
+     200
+    ],
+    "Bovada": [
+     -235,
+     195
+    ]
+   }
+  },
+  "pavlovich-vs-pereira": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "DraftKings": [
+     -185,
+     154
+    ],
+    "BetOnline.ag": [
+     -179,
+     152
+    ],
+    "FanDuel": [
+     -184,
+     154
+    ],
+    "BetRivers": [
+     -180,
+     143
+    ],
+    "Bovada": [
+     -175,
+     150
+    ]
+   }
+  },
+  "oliveira-vs-lopes": {
+   "t": "2026-12-12T07:55:55Z",
+   "books": {
+    "DraftKings": [
+     -155,
+     130
+    ],
+    "BetOnline.ag": [
+     -155,
+     132
+    ],
+    "BetRivers": [
+     -155,
+     123
+    ],
+    "FanDuel": [
+     -148,
+     126
+    ],
+    "BetMGM": [
+     -160,
+     135
+    ],
+    "Bovada": [
+     -155,
+     133
+    ]
+   }
+  }
+ },
+ "updated": "2026-12-12T07:55:55Z"
+}

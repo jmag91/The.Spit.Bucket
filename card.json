@@ -1,0 +1,219 @@
+{
+ "event": {
+  "name": "UFC 335: Oliveira vs. Lopes",
+  "date": "2026-12-12",
+  "start": "2026-12-12T22:00:00Z",
+  "venue": "T-Mobile Arena, Las Vegas, NV",
+  "source": "ESPN (unofficial)"
+ },
+ "bouts": [
+  {
+   "id": "conceicao-vs-rojas",
+   "order": 1,
+   "weight_class": "Flyweight",
+   "rounds": 5,
+   "start": "2026-12-12T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Roque Conceição",
+    "record": "12-3-0"
+   },
+   "blue": {
+    "name": "Nilson Rojas",
+    "record": "9-1-0"
+   }
+  },
+  {
+   "id": "hill-vs-dyer",
+   "order": 2,
+   "weight_class": "W Strawweight",
+   "rounds": 3,
+   "start": "2026-12-12T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Angela Hill",
+    "record": "19-16-0"
+   },
+   "blue": {
+    "name": "Shanelle Dyer",
+    "record": "8-1-0"
+   }
+  },
+  {
+   "id": "yannis-vs-wellmaker",
+   "order": 3,
+   "weight_class": "Featherweight",
+   "rounds": 3,
+   "start": "2026-12-12T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "John Yannis",
+    "record": "10-5-0"
+   },
+   "blue": {
+    "name": "Malcolm Wellmaker",
+    "record": "10-3-0"
+   }
+  },
+  {
+   "id": "cavalcanti-vs-montague",
+   "order": 4,
+   "weight_class": "W Bantamweight",
+   "rounds": 3,
+   "start": "2026-12-12T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Jacqueline Cavalcanti",
+    "record": "10-2-0"
+   },
+   "blue": {
+    "name": "Michelle Montague",
+    "record": "8-0-0"
+   }
+  },
+  {
+   "id": "tafa-vs-pasley",
+   "order": 5,
+   "weight_class": "Catch Weight",
+   "rounds": 3,
+   "start": "2026-12-13T00:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Junior Tafa",
+    "record": "7-6-0"
+   },
+   "blue": {
+    "name": "Quentin Pasley",
+    "record": "4-0-0"
+   }
+  },
+  {
+   "id": "gutierrez-vs-haddon",
+   "order": 6,
+   "weight_class": "Bantamweight",
+   "rounds": 3,
+   "start": "2026-12-13T00:00Z",
+   "segment": "Prelims",
+   "red": {
+    "name": "Chris Gutierrez",
+    "record": "22-7-2"
+   },
+   "blue": {
+    "name": "Cody Haddon",
+    "record": "9-1-0"
+   }
+  },
+  {
+   "id": "padilla-vs-hooper",
+   "order": 7,
+   "weight_class": "Lightweight",
+   "rounds": 3,
+   "start": "2026-12-13T00:00Z",
+   "segment": "Prelims",
+   "red": {
+    "name": "Chris Padilla",
+    "record": "18-6-1"
+   },
+   "blue": {
+    "name": "Chase Hooper",
+    "record": "17-5-1"
+   }
+  },
+  {
+   "id": "phillips-vs-ewing",
+   "order": 8,
+   "weight_class": "Bantamweight",
+   "rounds": 3,
+   "start": "2026-12-13T00:00Z",
+   "segment": "Prelims",
+   "red": {
+    "name": "Kyler Phillips",
+    "record": "12-5-0"
+   },
+   "blue": {
+    "name": "Ethyn Ewing",
+    "record": "10-2-0"
+   }
+  },
+  {
+   "id": "ewert-vs-pinas",
+   "order": 9,
+   "weight_class": "Light Heavyweight",
+   "rounds": 3,
+   "start": "2026-12-13T02:00Z",
+   "segment": "Prelims",
+   "red": {
+    "name": "Chris Ewert",
+    "record": "9-2-0"
+   },
+   "blue": {
+    "name": "Damian Pinas",
+    "record": "11-1-0"
+   }
+  },
+  {
+   "id": "green-vs-gordon",
+   "order": 10,
+   "weight_class": "Catch Weight",
+   "rounds": 3,
+   "start": "2026-12-13T02:00Z",
+   "segment": "Early prelims",
+   "red": {
+    "name": "King Green",
+    "record": "36-18-1"
+   },
+   "blue": {
+    "name": "Jared Gordon",
+    "record": "21-10-0"
+   }
+  },
+  {
+   "id": "moreno-vs-johnson",
+   "order": 11,
+   "weight_class": "Flyweight",
+   "rounds": 3,
+   "start": "2026-12-13T02:00Z",
+   "segment": "Early prelims",
+   "red": {
+    "name": "Brandon Moreno",
+    "record": "24-10-2"
+   },
+   "blue": {
+    "name": "Charles Johnson",
+    "record": "20-9-0"
+   }
+  },
+  {
+   "id": "pavlovich-vs-pereira",
+   "order": 12,
+   "weight_class": "Heavyweight",
+   "rounds": 3,
+   "start": "2026-12-13T02:00Z",
+   "segment": "Early prelims",
+   "red": {
+    "name": "Sergei Pavlovich",
+    "record": "21-3-0"
+   },
+   "blue": {
+    "name": "Alex Pereira",
+    "record": "13-4-0"
+   }
+  },
+  {
+   "id": "oliveira-vs-lopes",
+   "order": 13,
+   "weight_class": "Lightweight",
+   "rounds": 3,
+   "start": "2026-12-13T02:00Z",
+   "segment": "Early prelims",
+   "red": {
+    "name": "Charles Oliveira",
+    "record": "37-11-0"
+   },
+   "blue": {
+    "name": "Diego Lopes",
+    "record": "28-8-0"
+   }
+  }
+ ]
+}
