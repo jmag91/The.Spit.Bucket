@@ -1,0 +1,219 @@
+{
+ "event": {
+  "name": "UFC Fight Night: Rodriguez vs. Garcia",
+  "date": "2027-01-16",
+  "start": "2027-01-16T22:00:00Z",
+  "venue": "American Airlines Center, Dallas, TX",
+  "source": "ESPN (unofficial)"
+ },
+ "bouts": [
+  {
+   "id": "kazama-vs-garza",
+   "order": 1,
+   "weight_class": "Bantamweight",
+   "rounds": 5,
+   "start": "2027-01-16T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Toshiomi Kazama",
+    "record": "11-5-0"
+   },
+   "blue": {
+    "name": "John Garza",
+    "record": "6-2-0"
+   }
+  },
+  {
+   "id": "kowalkiewicz-vs-hughes",
+   "order": 2,
+   "weight_class": "W Strawweight",
+   "rounds": 3,
+   "start": "2027-01-16T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Karolina Kowalkiewicz",
+    "record": "16-10-0"
+   },
+   "blue": {
+    "name": "Sam Hughes",
+    "record": "11-7-0"
+   }
+  },
+  {
+   "id": "nzechukwu-vs-ellison",
+   "order": 3,
+   "weight_class": "Heavyweight",
+   "rounds": 3,
+   "start": "2027-01-16T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Kennedy Nzechukwu",
+    "record": "14-7-1"
+   },
+   "blue": {
+    "name": "Elisha Ellison",
+    "record": "5-3-0"
+   }
+  },
+  {
+   "id": "coria-vs-aljarouj",
+   "order": 4,
+   "weight_class": "Flyweight",
+   "rounds": 3,
+   "start": "2027-01-16T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Alden Coria",
+    "record": "13-4-0"
+   },
+   "blue": {
+    "name": "Michael Aljarouj",
+    "record": "13-4-0"
+   }
+  },
+  {
+   "id": "spann-vs-sutherland",
+   "order": 5,
+   "weight_class": "Heavyweight",
+   "rounds": 3,
+   "start": "2027-01-16T22:00Z",
+   "segment": "Main card",
+   "red": {
+    "name": "Ryan Spann",
+    "record": "24-12-0"
+   },
+   "blue": {
+    "name": "Louie Sutherland",
+    "record": "11-6-0"
+   }
+  },
+  {
+   "id": "urbina-vs-valentin",
+   "order": 6,
+   "weight_class": "Middleweight",
+   "rounds": 3,
+   "start": "2027-01-16T22:00Z",
+   "segment": "Prelims",
+   "red": {
+    "name": "Gilbert Urbina",
+    "record": "8-5-0"
+   },
+   "blue": {
+    "name": "Robert Valentin",
+    "record": "13-6-0"
+   }
+  },
+  {
+   "id": "saricam-vs-asplund",
+   "order": 7,
+   "weight_class": "Heavyweight",
+   "rounds": 3,
+   "start": "2027-01-16T22:00Z",
+   "segment": "Prelims",
+   "red": {
+    "name": "Gokhan Saricam",
+    "record": "12-2-0"
+   },
+   "blue": {
+    "name": "Steven Asplund",
+    "record": "8-2-0"
+   }
+  },
+  {
+   "id": "zaynukov-vs-guaylupo",
+   "order": 8,
+   "weight_class": "Lightweight",
+   "rounds": 3,
+   "start": "2027-01-17T01:00Z",
+   "segment": "Prelims",
+   "red": {
+    "name": "Magomed Zaynukov",
+    "record": "9-0-0"
+   },
+   "blue": {
+    "name": "Piero Guaylupo",
+    "record": "12-0-0"
+   }
+  },
+  {
+   "id": "ferreira-vs-mederos",
+   "order": 9,
+   "weight_class": "Lightweight",
+   "rounds": 3,
+   "start": "2027-01-17T01:00Z",
+   "segment": "Prelims",
+   "red": {
+    "name": "Diego Ferreira",
+    "record": "20-7-0"
+   },
+   "blue": {
+    "name": "MarQuel Mederos",
+    "record": "12-1-1"
+   }
+  },
+  {
+   "id": "curtis-vs-neal",
+   "order": 10,
+   "weight_class": "Welterweight",
+   "rounds": 3,
+   "start": "2027-01-17T01:00Z",
+   "segment": "Early prelims",
+   "red": {
+    "name": "Chris Curtis",
+    "record": "32-13-0"
+   },
+   "blue": {
+    "name": "Geoff Neal",
+    "record": "16-8-0"
+   }
+  },
+  {
+   "id": "njokuani-vs-bahamondes",
+   "order": 11,
+   "weight_class": "Welterweight",
+   "rounds": 3,
+   "start": "2027-01-17T01:00Z",
+   "segment": "Early prelims",
+   "red": {
+    "name": "Chidi Njokuani",
+    "record": "26-12-0"
+   },
+   "blue": {
+    "name": "Ignacio Bahamondes",
+    "record": "18-7-0"
+   }
+  },
+  {
+   "id": "soldic-vs-rodriguez",
+   "order": 12,
+   "weight_class": "Welterweight",
+   "rounds": 3,
+   "start": "2027-01-17T01:00Z",
+   "segment": "Early prelims",
+   "red": {
+    "name": "Roberto Soldić",
+    "record": "22-4-0"
+   },
+   "blue": {
+    "name": "Daniel Rodriguez",
+    "record": "20-6-0"
+   }
+  },
+  {
+   "id": "garcia-vs-rodriguez",
+   "order": 13,
+   "weight_class": "Featherweight",
+   "rounds": 3,
+   "start": "2027-01-17T01:00Z",
+   "segment": "Early prelims",
+   "red": {
+    "name": "Steve Garcia",
+    "record": "19-6-0"
+   },
+   "blue": {
+    "name": "Yair Rodriguez",
+    "record": "21-5-0"
+   }
+  }
+ ]
+}
