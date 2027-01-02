@@ -1,0 +1,991 @@
+{
+ "bouts": {
+  "alvarado-vs-droog": {
+   "red": "Kenji Alvarado",
+   "blue": "Mattias Droog",
+   "points": [
+    [
+     "2026-12-03T09:09:00Z",
+     -180,
+     166,
+     "Demo"
+    ],
+    [
+     "2026-12-03T19:02:00Z",
+     -190,
+     175,
+     "Demo"
+    ],
+    [
+     "2026-12-04T05:26:00Z",
+     -205,
+     189,
+     "Demo"
+    ],
+    [
+     "2026-12-04T15:39:00Z",
+     -210,
+     193,
+     "Demo"
+    ],
+    [
+     "2026-12-04T19:24:00Z",
+     -190,
+     175,
+     "Demo"
+    ],
+    [
+     "2026-12-05T05:59:00Z",
+     -205,
+     189,
+     "Demo"
+    ],
+    [
+     "2026-12-05T17:33:00Z",
+     -195,
+     179,
+     "Demo"
+    ],
+    [
+     "2026-12-06T00:34:00Z",
+     -205,
+     189,
+     "Demo"
+    ],
+    [
+     "2026-12-06T10:34:00Z",
+     -220,
+     202,
+     "Demo"
+    ],
+    [
+     "2026-12-06T12:18:00Z",
+     -200,
+     184,
+     "Demo"
+    ],
+    [
+     "2026-12-06T13:59:00Z",
+     -190,
+     175,
+     "Demo"
+    ],
+    [
+     "2026-12-06T18:09:00Z",
+     -180,
+     166,
+     "Demo"
+    ],
+    [
+     "2026-12-07T06:25:00Z",
+     -175,
+     161,
+     "Demo"
+    ],
+    [
+     "2026-12-07T14:22:00Z",
+     -165,
+     152,
+     "Demo"
+    ]
+   ]
+  },
+  "brandt-vs-raine": {
+   "red": "Ivo Brandt",
+   "blue": "Cass Raine",
+   "points": [
+    [
+     "2026-12-03T08:10:00Z",
+     110,
+     -126,
+     "Demo"
+    ],
+    [
+     "2026-12-03T13:04:00Z",
+     105,
+     -121,
+     "Demo"
+    ],
+    [
+     "2026-12-04T01:39:00Z",
+     -105,
+     97,
+     "Demo"
+    ],
+    [
+     "2026-12-04T03:42:00Z",
+     -115,
+     106,
+     "Demo"
+    ],
+    [
+     "2026-12-04T09:29:00Z",
+     -105,
+     97,
+     "Demo"
+    ],
+    [
+     "2026-12-04T18:35:00Z",
+     105,
+     -121,
+     "Demo"
+    ],
+    [
+     "2026-12-05T07:41:00Z",
+     100,
+     -115,
+     "Demo"
+    ],
+    [
+     "2026-12-05T13:15:00Z",
+     105,
+     -121,
+     "Demo"
+    ],
+    [
+     "2026-12-05T15:09:00Z",
+     115,
+     -132,
+     "Demo"
+    ],
+    [
+     "2026-12-06T00:33:00Z",
+     100,
+     -115,
+     "Demo"
+    ],
+    [
+     "2026-12-06T04:01:00Z",
+     105,
+     -121,
+     "Demo"
+    ],
+    [
+     "2026-12-06T07:16:00Z",
+     100,
+     -115,
+     "Demo"
+    ],
+    [
+     "2026-12-06T15:07:00Z",
+     105,
+     -121,
+     "Demo"
+    ],
+    [
+     "2026-12-07T03:11:00Z",
+     -105,
+     97,
+     "Demo"
+    ],
+    [
+     "2026-12-07T16:53:00Z",
+     -120,
+     110,
+     "Demo"
+    ]
+   ]
+  },
+  "moreau-vs-calder": {
+   "red": "Ty Moreau",
+   "blue": "Pete Calder",
+   "points": [
+    [
+     "2026-12-03T07:48:00Z",
+     -180,
+     166,
+     "Demo"
+    ],
+    [
+     "2026-12-03T14:26:00Z",
+     -160,
+     147,
+     "Demo"
+    ],
+    [
+     "2026-12-03T23:34:00Z",
+     -150,
+     138,
+     "Demo"
+    ],
+    [
+     "2026-12-04T13:50:00Z",
+     -140,
+     129,
+     "Demo"
+    ],
+    [
+     "2026-12-04T15:40:00Z",
+     -135,
+     124,
+     "Demo"
+    ],
+    [
+     "2026-12-04T20:56:00Z",
+     -150,
+     138,
+     "Demo"
+    ],
+    [
+     "2026-12-05T09:29:00Z",
+     -145,
+     133,
+     "Demo"
+    ],
+    [
+     "2026-12-05T11:15:00Z",
+     -125,
+     115,
+     "Demo"
+    ],
+    [
+     "2026-12-06T00:23:00Z",
+     -140,
+     129,
+     "Demo"
+    ],
+    [
+     "2026-12-06T06:20:00Z",
+     -120,
+     110,
+     "Demo"
+    ],
+    [
+     "2026-12-06T16:51:00Z",
+     -100,
+     92,
+     "Demo"
+    ],
+    [
+     "2026-12-07T07:32:00Z",
+     105,
+     -121,
+     "Demo"
+    ],
+    [
+     "2026-12-07T13:03:00Z",
+     110,
+     -126,
+     "Demo"
+    ]
+   ]
+  },
+  "conceicao-vs-rojas": {
+   "red": "Roque Conceição",
+   "blue": "Nilson Rojas",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     -203,
+     203,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T05:02:14Z",
+     -199,
+     199,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T19:14:52Z",
+     -190,
+     190,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T04:09:45Z",
+     -199,
+     199,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     -194,
+     194,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     -210,
+     176,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     -215,
+     176,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     -215,
+     177,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     -215,
+     180,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "cavalcanti-vs-montague": {
+   "red": "Jacqueline Cavalcanti",
+   "blue": "Michelle Montague",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     150,
+     -150,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T05:02:14Z",
+     153,
+     -153,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T19:14:52Z",
+     147,
+     -147,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     150,
+     -150,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     142,
+     -168,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     135,
+     -157,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     135,
+     -162,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     136,
+     -162,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     140,
+     -162,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "tafa-vs-pasley": {
+   "red": "Junior Tafa",
+   "blue": "Quentin Pasley",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     300,
+     -300,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T19:14:52Z",
+     317,
+     -317,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T04:09:45Z",
+     308,
+     -308,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     317,
+     -317,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     275,
+     -345,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     280,
+     -350,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     275,
+     -350,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     280,
+     -350,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     280,
+     -345,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "gutierrez-vs-haddon": {
+   "red": "Chris Gutierrez",
+   "blue": "Cody Haddon",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     317,
+     -317,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T06:51:13Z",
+     308,
+     -308,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T04:09:45Z",
+     317,
+     -317,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     326,
+     -326,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     270,
+     -335,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     275,
+     -340,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     285,
+     -350,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "padilla-vs-hooper": {
+   "red": "Chris Padilla",
+   "blue": "Chase Hooper",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     -156,
+     156,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T05:02:14Z",
+     -160,
+     160,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     -156,
+     156,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     -180,
+     154,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     -181,
+     154,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     -185,
+     154,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     -182,
+     154,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     -180,
+     152,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "phillips-vs-ewing": {
+   "red": "Kyler Phillips",
+   "blue": "Ethyn Ewing",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     257,
+     -257,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T05:02:14Z",
+     239,
+     -239,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     230,
+     -280,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     230,
+     -282,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     230,
+     -280,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     233,
+     -285,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "ewert-vs-pinas": {
+   "red": "Chris Ewert",
+   "blue": "Damian Pinas",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     590,
+     -590,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T05:02:14Z",
+     376,
+     -376,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T06:51:13Z",
+     413,
+     -413,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T19:14:52Z",
+     700,
+     -700,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T04:09:45Z",
+     770,
+     -770,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     900,
+     -900,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     650,
+     -1000,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     700,
+     -1100,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     750,
+     -1350,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     750,
+     -1300,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     750,
+     -1200,
+     "Odds API (median of 5 books)"
+    ]
+   ]
+  },
+  "moreno-vs-johnson": {
+   "red": "Brandon Moreno",
+   "blue": "Charles Johnson",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     -217,
+     217,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T04:09:45Z",
+     -228,
+     228,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     -223,
+     223,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     -235,
+     195,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     -238,
+     195,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     -240,
+     195,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     -245,
+     205,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "pavlovich-vs-pereira": {
+   "red": "Sergei Pavlovich",
+   "blue": "Alex Pereira",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     -174,
+     174,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T05:02:14Z",
+     -167,
+     167,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T06:51:13Z",
+     -160,
+     160,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T19:14:52Z",
+     -153,
+     153,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T04:09:45Z",
+     -160,
+     160,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     -186,
+     150,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     -185,
+     150,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     -180,
+     150,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     -185,
+     152,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     -180,
+     152,
+     "Odds API (median of 5 books)"
+    ]
+   ]
+  },
+  "oliveira-vs-lopes": {
+   "red": "Charles Oliveira",
+   "blue": "Diego Lopes",
+   "points": [
+    [
+     "2026-12-07T22:54:27Z",
+     -133,
+     133,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T05:02:14Z",
+     -135,
+     135,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     -150,
+     125,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     -153,
+     127,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     -154,
+     130,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     -153,
+     130,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     -155,
+     132,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "hill-vs-dyer": {
+   "red": "Angela Hill",
+   "blue": "Shanelle Dyer",
+   "points": [
+    [
+     "2026-12-08T05:02:14Z",
+     217,
+     -217,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T06:51:13Z",
+     208,
+     -208,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T04:09:45Z",
+     212,
+     -213,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     228,
+     -228,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     210,
+     -260,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     215,
+     -260,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     215,
+     -265,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     235,
+     -285,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "green-vs-gordon": {
+   "red": "King Green",
+   "blue": "Jared Gordon",
+   "points": [
+    [
+     "2026-12-08T05:02:14Z",
+     -217,
+     217,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T06:51:13Z",
+     -199,
+     199,
+     "Polymarket"
+    ],
+    [
+     "2026-12-08T19:14:52Z",
+     -217,
+     217,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     -213,
+     212,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     -238,
+     199,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     -238,
+     197,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     -235,
+     195,
+     "Odds API (median of 5 books)"
+    ],
+    [
+     "2026-12-11T15:49:28Z",
+     -235,
+     197,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-12T07:55:55Z",
+     -235,
+     195,
+     "Odds API (median of 6 books)"
+    ]
+   ]
+  },
+  "yannis-vs-wellmaker": {
+   "red": "John Yannis",
+   "blue": "Malcolm Wellmaker",
+   "points": [
+    [
+     "2026-12-08T19:14:52Z",
+     138,
+     -138,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T04:09:45Z",
+     144,
+     -144,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T17:56:43Z",
+     141,
+     -141,
+     "Polymarket"
+    ],
+    [
+     "2026-12-09T19:52:04Z",
+     130,
+     -155,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-10T07:31:47Z",
+     132,
+     -155,
+     "Odds API (median of 6 books)"
+    ],
+    [
+     "2026-12-11T00:37:13Z",
+     135,
+     -162,
+     "Odds API (median of 5 books)"
+    ]
+   ]
+  }
+ },
+ "event_start": "2026-12-12T22:00:00Z",
+ "updated": "2026-12-12T07:55:55Z",
+ "checked": 13
+}
